@@ -109,8 +109,9 @@ when a key is released rather than pressed.
   the grid and its panel. On left/right movement, calculate whether the selected
   item is outside the viewport and animate `contentX` to reveal it; avoid
   `positionViewAtIndex` for keyboard scrolling because it jumps immediately.
-  Give only that overlay exclusive keyboard focus while open; Enter selects and
-  Escape dismisses.
+  Use a `WheelHandler` to map wheel deltas to the same animated horizontal
+  offset. Give only that overlay exclusive keyboard focus while open; Enter
+  selects and Escape dismisses.
 - Locking should display the screen immediately; keep the opacity animation only
   for transitioning after the wallpaper is ready and fading out after
   successful authentication.

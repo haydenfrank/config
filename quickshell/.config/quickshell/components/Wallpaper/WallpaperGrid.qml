@@ -65,18 +65,34 @@ ListView {
         if (index < 0 || index >= grid.count)
             return;
 
+        const currentTargetX = scrollAnimation.running ? scrollAnimation.to : grid.contentX;
         const itemLeft = index * grid.itemWidth;
         const itemRight = itemLeft + grid.itemWidth;
-        const maxContentX = Math.max(0, grid.contentWidth - grid.width);
-        let targetContentX = grid.contentX;
+        let targetContentX = currentTargetX;
 
-        if (itemLeft < targetContentX)
+        if (itemLeft < currentTargetX)
             targetContentX = itemLeft;
-        else if (itemRight > targetContentX + grid.width)
+        else if (itemRight > currentTargetX + grid.width)
             targetContentX = itemRight - grid.width;
 
+        grid.scrollToContentX(targetContentX);
+    }
+
+    function scrollBy(delta) {
+        const currentTargetX = scrollAnimation.running ? scrollAnimation.to : grid.contentX;
+        grid.scrollToContentX(currentTargetX + delta);
+    }
+
+    function scrollToContentX(targetContentX) {
+        const maxContentX = Math.max(0, grid.contentWidth - grid.width);
+        const boundedTargetX = Math.max(0, Math.min(targetContentX, maxContentX));
+        const currentTargetX = scrollAnimation.running ? scrollAnimation.to : grid.contentX;
+
+        if (Math.abs(boundedTargetX - currentTargetX) < 1)
+            return;
+
         scrollAnimation.stop();
-        scrollAnimation.to = Math.max(0, Math.min(targetContentX, maxContentX));
+        scrollAnimation.to = boundedTargetX;
         scrollAnimation.start();
     }
 
@@ -171,5 +187,22 @@ ListView {
     Keys.onEscapePressed: function (event) {
         event.accepted = true;
         grid.dismissed();
+    }
+
+    WheelHandler {
+        acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+        target: null
+
+        onWheel: function (event) {
+            const delta = event.angleDelta.y !== 0
+                ? event.angleDelta.y
+                : event.angleDelta.x;
+
+            if (delta === 0)
+                return;
+
+            grid.scrollBy(-delta);
+            event.accepted = true;
+        }
     }
 }
