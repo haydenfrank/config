@@ -167,6 +167,9 @@ the `new` and `og` Quickshell configurations.
 
 Generated color files are ignored by Git. Change the corresponding template in
 `matugen/.config/matugen/templates/` rather than hand-editing generated output.
+Spicetify's Matugen hook hot-reloads the active theme with `spicetify watch -s`
+when Spotify is open, and runs `spicetify apply` while it is closed; keep
+Matugen's output path and Spicetify's `current_theme` aligned.
 GTK portal dark-mode behavior follows `gtk-application-prefer-dark-theme` in both
 GTK settings files; keep it enabled when the configured GTK theme is dark.
 Qt portal helpers inherit theme variables from the systemd user environment, so
