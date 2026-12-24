@@ -76,7 +76,6 @@ Item {
             radius: 18
             border.width: 2
             border.color: colors.outline_variant
-            opacity: wallpaperWindow.expansion
 
             Rectangle {
                 id: innerPanel

@@ -81,6 +81,7 @@ Scope {
 
                 anchors.horizontalCenter: parent.horizontalCenter
                 anchors.bottom: parent.bottom
+                visible: !barWindow.keyboardTarget || !root.wallpaperOpen
                 color: colors.surface_container
                 implicitWidth: barContainerRow.implicitWidth + 36
                 implicitHeight: 36
@@ -93,8 +94,6 @@ Scope {
 
                     anchors.centerIn: parent
                     spacing: 18
-                    opacity: 1 - (barWindow.keyboardTarget ? root.wallpaperExpansion : 0)
-                    visible: opacity > 0
 
                     Clock {
                         id: clockModule

@@ -99,9 +99,11 @@ when a key is released rather than pressed.
 - The wallpaper selector is exposed through the Quickshell `wallpaper` IPC target;
   bar entry points should call `qs ipc call wallpaper toggle` instead of duplicating selector UI.
 - Show the wallpaper selector in a fixed-size overlay `PanelWindow` on the
-  focused monitor; animate contents without resizing the bar surface. Give only
-  that overlay exclusive keyboard focus while open, keep the 12 px panel inset,
-  and preserve arrow-key plus Return/Enter selection.
+  focused monitor; animate contents without resizing the bar surface. Hide the
+  original bar on that monitor while open, and start the opaque outer frame at
+  the bar's exact bounds so it morphs into the selector without a duplicate pill.
+  Give only that overlay exclusive keyboard focus while open, keep the 12 px
+  panel inset, and preserve arrow-key plus Return/Enter selection.
 - Locking should display the screen immediately; keep the opacity animation only
   for transitioning after the wallpaper is ready and fading out after
   successful authentication.
