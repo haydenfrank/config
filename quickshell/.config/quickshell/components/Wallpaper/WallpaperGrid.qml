@@ -16,6 +16,7 @@ GridView {
 
     signal wallpaperSelected(string path)
     signal selectionMoved(int index)
+    signal dismissed()
 
     readonly property int columns: 4
     readonly property int rows: 4
@@ -149,5 +150,10 @@ GridView {
     Keys.onEnterPressed: function (event) {
         event.accepted = true;
         grid.selectCurrentWallpaper();
+    }
+
+    Keys.onEscapePressed: function (event) {
+        event.accepted = true;
+        grid.dismissed();
     }
 }

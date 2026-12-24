@@ -10,18 +10,43 @@ import qs.components.Services
 import qs.components.Wallpaper
 
 Scope {
+    id: root
+
     property bool wallpaperOpen: false
+    property string wallpaperFocusScreenName: ""
+    property int collapsedBarWidth: 0
     property int selectedWallpaperIndex: 0
+    property real wallpaperExpansion: 0
+
+    Behavior on wallpaperExpansion {
+        NumberAnimation {
+            duration: 180
+            easing.type: Easing.OutCubic
+        }
+    }
 
     Colors {
         id: colors
     }
 
+    function toggleWallpaper() {
+        if (root.wallpaperOpen) {
+            root.wallpaperOpen = false;
+        } else {
+            root.wallpaperFocusScreenName = Hyprland.focusedMonitor?.name
+                ?? Quickshell.screens[0]?.name
+                ?? "";
+            root.wallpaperOpen = true;
+        }
+    }
+
+    onWallpaperOpenChanged: root.wallpaperExpansion = root.wallpaperOpen ? 1 : 0
+
     IpcHandler {
         target: "wallpaper"
 
         function toggle() {
-            wallpaperOpen = !wallpaperOpen;
+            root.toggleWallpaper();
         }
     }
 
@@ -33,15 +58,17 @@ Scope {
 
             required property var modelData
 
-            readonly property bool keyboardTarget: modelData.name === (Hyprland.focusedMonitor?.name ?? Quickshell.screens[0]?.name)
+            readonly property bool keyboardTarget: modelData.name === root.wallpaperFocusScreenName
 
             screen: modelData
             color: "transparent"
-            focusable: wallpaperOpen && keyboardTarget
-            implicitHeight: wallpaperSelector.visible
-                ? wallpaperSelector.expandedHeight + 34
-                : 42
+            implicitHeight: barContainer.implicitHeight + 6
             WlrLayershell.exclusiveZone: 42
+
+            onKeyboardTargetChanged: {
+                if (keyboardTarget)
+                    root.collapsedBarWidth = barContainer.width;
+            }
 
             anchors {
                 top: true
@@ -53,37 +80,21 @@ Scope {
                 id: barContainer
 
                 anchors.horizontalCenter: parent.horizontalCenter
-                anchors.top: parent.top
-                anchors.topMargin: 6
+                anchors.bottom: parent.bottom
                 color: colors.surface_container
                 implicitWidth: barContainerRow.implicitWidth + 36
-                    + (wallpaperSelector.expandedWidth + 28 - barContainerRow.implicitWidth - 36) * wallpaperSelector.expansion
                 implicitHeight: 36
-                    + (wallpaperSelector.expandedHeight + 28 - 36) * wallpaperSelector.expansion
                 radius: 18
                 border.color: colors.outline_variant
                 border.width: 2
-
-                Wallpaper {
-                    id: wallpaperSelector
-
-                    anchors.centerIn: parent
-                    opened: wallpaperOpen
-                    keyboardInteractive: wallpaperOpen && barWindow.keyboardTarget
-                    selectedIndex: selectedWallpaperIndex
-
-                    onClosed: wallpaperOpen = false;
-                    onSelectionMoved: function (index) {
-                        selectedWallpaperIndex = index;
-                    }
-                }
 
                 RowLayout {
                     id: barContainerRow
 
                     anchors.centerIn: parent
                     spacing: 18
-                    visible: !wallpaperOpen && wallpaperSelector.expansion === 0
+                    opacity: 1 - (barWindow.keyboardTarget ? root.wallpaperExpansion : 0)
+                    visible: opacity > 0
 
                     Clock {
                         id: clockModule
@@ -100,6 +111,51 @@ Scope {
                     Battery {
                         id: batteryModule
                     }
+                }
+            }
+        }
+    }
+
+    Variants {
+        model: Quickshell.screens
+
+        PanelWindow {
+            id: wallpaperOverlay
+
+            required property var modelData
+
+            readonly property bool keyboardTarget: modelData.name === root.wallpaperFocusScreenName
+
+            screen: modelData
+            visible: root.wallpaperOpen && keyboardTarget
+            color: "transparent"
+            implicitHeight: wallpaperSelector.expandedHeight + 34
+
+            WlrLayershell.layer: WlrLayer.Overlay
+            WlrLayershell.exclusiveZone: 0
+            WlrLayershell.keyboardFocus: visible
+                ? WlrKeyboardFocus.Exclusive
+                : WlrKeyboardFocus.None
+
+            anchors {
+                top: true
+                left: true
+                right: true
+            }
+
+            Wallpaper {
+                id: wallpaperSelector
+
+                anchors.fill: parent
+                collapsedWidth: root.collapsedBarWidth
+                expansion: root.wallpaperExpansion
+                opened: wallpaperOverlay.visible
+                keyboardInteractive: wallpaperOverlay.visible
+                selectedIndex: root.selectedWallpaperIndex
+
+                onClosed: root.wallpaperOpen = false
+                onSelectionMoved: function (index) {
+                    root.selectedWallpaperIndex = index;
                 }
             }
         }

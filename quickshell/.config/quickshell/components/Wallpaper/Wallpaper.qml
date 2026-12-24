@@ -8,8 +8,9 @@ Item {
 
     property bool opened: false
     property bool keyboardInteractive: false
-    property real expansion: opened ? 1 : 0
+    property real expansion: 0
     property int selectedIndex: 0
+    required property int collapsedWidth
     readonly property int expandedWidth: 800
     readonly property int expandedHeight: 600
 
@@ -24,18 +25,6 @@ Item {
             if (wallpaperWindow.opened && wallpaperWindow.keyboardInteractive)
                 grid.forceActiveFocus();
         });
-    }
-
-    implicitWidth: expandedWidth * expansion
-    implicitHeight: expandedHeight * expansion
-    visible: opened || expansion > 0
-    clip: true
-
-    Behavior on expansion {
-        NumberAnimation {
-            duration: 450
-            easing.type: Easing.OutCubic
-        }
     }
 
     Colors {
@@ -74,39 +63,61 @@ Item {
         }
 
         Rectangle {
-            anchors.fill: parent
+            id: outerFrame
+
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.top: parent.top
+            anchors.topMargin: 6
+            width: wallpaperWindow.collapsedWidth
+                + (wallpaperWindow.expandedWidth + 28 - wallpaperWindow.collapsedWidth) * wallpaperWindow.expansion
+            height: 36 + (wallpaperWindow.expandedHeight + 28 - 36) * wallpaperWindow.expansion
 
             color: colors.surface_container
-            radius: 20
+            radius: 18
             border.width: 2
             border.color: colors.outline_variant
-            clip: true
+            opacity: wallpaperWindow.expansion
 
-            // Prevent clicks inside the panel from reaching outsideArea.
-            MouseArea {
-                anchors.fill: parent
+            Rectangle {
+                id: innerPanel
 
-                onClicked: {
-                    mouse.accepted = true;
-                }
+                anchors.centerIn: parent
+                width: wallpaperWindow.expandedWidth * wallpaperWindow.expansion
+                height: wallpaperWindow.expandedHeight * wallpaperWindow.expansion
 
-                WallpaperGrid {
-                    id: grid
+                color: colors.surface_container
+                radius: 20
+                border.width: 2
+                border.color: colors.outline_variant
+                clip: true
 
-                    anchors.centerIn: parent
-                    width: wallpaperWindow.expandedWidth - 24
-                    height: wallpaperWindow.expandedHeight - 24
+                MouseArea {
+                    anchors.fill: parent
 
-                    wallpaperModel: wallpaperModel.model
-                    keyboardInteractive: wallpaperWindow.keyboardInteractive
-                    selectedIndex: wallpaperWindow.selectedIndex
-
-                    onSelectionMoved: function (index) {
-                        wallpaperWindow.selectionMoved(index);
+                    onClicked: {
+                        mouse.accepted = true;
                     }
 
-                    onWallpaperSelected: function (path) {
-                        wallpaperWindow.setWallpaper(path);
+                    WallpaperGrid {
+                        id: grid
+
+                        anchors.centerIn: parent
+                        width: wallpaperWindow.expandedWidth - 24
+                        height: wallpaperWindow.expandedHeight - 24
+
+                        wallpaperModel: wallpaperModel.model
+                        keyboardInteractive: wallpaperWindow.keyboardInteractive
+                        selectedIndex: wallpaperWindow.selectedIndex
+
+                        onSelectionMoved: function (index) {
+                            wallpaperWindow.selectionMoved(index);
+                        }
+
+                        onDismissed: wallpaperWindow.closed()
+
+                        onWallpaperSelected: function (path) {
+                            wallpaperWindow.setWallpaper(path);
+                        }
                     }
                 }
             }
@@ -118,5 +129,4 @@ Item {
     }
 
     onOpenedChanged: focusGrid()
-    onKeyboardInteractiveChanged: focusGrid()
 }
