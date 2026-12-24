@@ -46,67 +46,17 @@ Item {
 
     Process {
         id: matugenProcess
-
-        property string currentWallpaperPath: ""
-        property string pendingWallpaperPath: ""
-
-        stdout: StdioCollector {
-            onStreamFinished: {
-                if (text.trim())
-                    console.log(text.trim());
-            }
-        }
-
-        stderr: StdioCollector {
-            onStreamFinished: {
-                if (text.trim())
-                    console.error(text.trim());
-            }
-        }
-
-        onStarted: console.info("Matugen started:", currentWallpaperPath)
-
-        onExited: function (exitCode, exitStatus) {
-            console.info("Matugen exited:", currentWallpaperPath, exitCode, exitStatus);
-            if (exitCode !== 0)
-                console.error("Matugen process failed:", exitCode, exitStatus);
-        }
-
-        onRunningChanged: {
-            if (running || !pendingWallpaperPath)
-                return;
-
-            Qt.callLater(function () {
-                if (matugenProcess.running || !matugenProcess.pendingWallpaperPath)
-                    return;
-
-                const nextPath = matugenProcess.pendingWallpaperPath;
-                matugenProcess.pendingWallpaperPath = "";
-                wallpaperWindow.runMatugen(nextPath);
-            });
-        }
     }
-
-    function runMatugen(path) {
-        console.info("Applying wallpaper and generating colors:", path);
-        matugenProcess.currentWallpaperPath = path;
-        matugenProcess.command = ["matugen", "image", path, "--source-color-index", "0"];
-        matugenProcess.running = true;
-    }
-
     function setWallpaper(path) {
         if (!path)
             return;
 
         if (path.startsWith("file://"))
-            path = decodeURIComponent(path.substring(7));
+            path = path.substring(7);
 
-        if (matugenProcess.running)
-            matugenProcess.pendingWallpaperPath = path;
-        else {
-            matugenProcess.pendingWallpaperPath = "";
-            wallpaperWindow.runMatugen(path);
-        }
+        matugenProcess.command = ["setsid", "-f", "matugen", "image", path, "--source-color-index", "0"];
+
+        matugenProcess.running = true;
 
         wallpaperWindow.closed();
     }

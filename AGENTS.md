@@ -98,11 +98,6 @@ when a key is released rather than pressed.
   render the same field layout and power controls on every lock surface.
 - The wallpaper selector is exposed through the Quickshell `wallpaper` IPC target;
   bar entry points should call `qs ipc call wallpaper toggle` instead of duplicating selector UI.
-  Clicking a tile applies it immediately; arrow keys move selection and Enter applies it.
-- Run Matugen through Quickshell's attached `Process` and capture its output; do
-  not detach it with `setsid -f`, which hides completion and errors. Queue the
-  latest selection until `Process.running` is false instead of restarting an
-  active Matugen process. Decode file URLs before passing selected wallpaper paths.
 - Show the wallpaper selector in a fixed-size overlay `PanelWindow` on the
   focused monitor; animate contents without resizing the bar surface. Hide the
   original bar on that monitor while open, and start the opaque outer frame at
@@ -172,11 +167,6 @@ the `new` and `og` Quickshell configurations.
 
 Generated color files are ignored by Git. Change the corresponding template in
 `matugen/.config/matugen/templates/` rather than hand-editing generated output.
-Spicetify's Matugen hook hot-reloads with `spicetify watch -s` when Spotify's
-port-9222 debugger is available; otherwise it refreshes theme assets with
-`spicetify refresh --no-restart`. Keep Matugen's output path and Spicetify's
-`current_theme` aligned, and define every `--spice-*` variable used by the
-active theme's CSS.
 GTK portal dark-mode behavior follows `gtk-application-prefer-dark-theme` in both
 GTK settings files; keep it enabled when the configured GTK theme is dark.
 Qt portal helpers inherit theme variables from the systemd user environment, so
