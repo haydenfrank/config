@@ -102,11 +102,14 @@ when a key is released rather than pressed.
   focused monitor; animate contents without resizing the bar surface. Hide the
   original bar on that monitor while open, and start the opaque outer frame at
   the bar's exact bounds so it morphs into the selector without a duplicate pill.
-  Use `ExclusionMode.Ignore` so the overlay aligns with the bar instead of
-  shifting below its reserved layer. Size the selector to one horizontal row
-  with up to four wallpapers visible, then scroll horizontally; keep the 12 px
-  inset between the grid and its panel. Give only that overlay exclusive
-  keyboard focus while open and preserve arrow/Enter selection.
+  Use `ExclusionMode.Ignore`, not `exclusiveZone: 0`, so the overlay ignores the
+  bar's reserved area; verify with `hyprctl layers` that its y-position is 0.
+  Size the selector to one horizontal row from the model count, cap visible
+  wallpapers at four, then scroll horizontally; keep the 12 px inset between
+  the grid and its panel. After left/right movement, use
+  `positionViewAtIndex(index, ListView.Contain)` so keyboard selection scrolls
+  into view. Give only that overlay exclusive keyboard focus while open; Enter
+  selects and Escape dismisses.
 - Locking should display the screen immediately; keep the opacity animation only
   for transitioning after the wallpaper is ready and fading out after
   successful authentication.
