@@ -100,7 +100,8 @@ when a key is released rather than pressed.
   bar entry points should call `qs ipc call wallpaper toggle` instead of duplicating selector UI.
   Clicking a tile applies it immediately; arrow keys move selection and Enter applies it.
 - Run Matugen through Quickshell's attached `Process` and capture its output; do
-  not detach it with `setsid -f`, which hides completion and errors. Decode file
+  not detach it with `setsid -f`, which hides completion and errors. Queue the
+  latest selection instead of restarting an active Matugen process. Decode file
   URLs before passing selected wallpaper paths to Matugen.
 - Show the wallpaper selector in a fixed-size overlay `PanelWindow` on the
   focused monitor; animate contents without resizing the bar surface. Hide the
