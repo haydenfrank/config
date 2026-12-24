@@ -1,12 +1,26 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-color_file=$(spicetify path -s color)
-
-if ! pgrep -x spotify >/dev/null; then
-	spicetify apply
-	exit 0
+debugger_info=
+if debugger_info=$(curl --fail --silent --max-time 1 http://127.0.0.1:9222/json/version 2>/dev/null); then
+	:
 fi
+
+if [[ "$debugger_info" != *"Spotify/"* ]]; then
+	if timeout 20s spicetify refresh --no-restart; then
+		exit 0
+	else
+		refresh_status=$?
+		if (( refresh_status == 124 )); then
+			printf 'Spicetify theme refresh timed out while Spotify was closed\n' >&2
+		else
+			printf 'Spicetify theme refresh failed with exit code %s\n' "$refresh_status" >&2
+		fi
+		exit "$refresh_status"
+	fi
+fi
+
+color_file=$(spicetify path -s color)
 
 coproc SPICETIFY_WATCH { exec spicetify watch -s; }
 watcher_pid=$SPICETIFY_WATCH_PID
