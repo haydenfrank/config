@@ -46,17 +46,37 @@ Item {
 
     Process {
         id: matugenProcess
+
+        stdout: StdioCollector {
+            onStreamFinished: {
+                if (text.trim())
+                    console.log(text.trim());
+            }
+        }
+
+        stderr: StdioCollector {
+            onStreamFinished: {
+                if (text.trim())
+                    console.error(text.trim());
+            }
+        }
+
+        onExited: function (exitCode, exitStatus) {
+            if (exitCode !== 0)
+                console.error("Matugen process failed:", exitCode, exitStatus);
+        }
     }
+
     function setWallpaper(path) {
         if (!path)
             return;
 
         if (path.startsWith("file://"))
-            path = path.substring(7);
+            path = decodeURIComponent(path.substring(7));
 
-        matugenProcess.command = ["setsid", "-f", "matugen", "image", path, "--source-color-index", "0"];
+        console.info("Applying wallpaper and generating colors:", path);
 
-        matugenProcess.running = true;
+        matugenProcess.exec(["matugen", "image", path, "--source-color-index", "0"]);
 
         wallpaperWindow.closed();
     }
