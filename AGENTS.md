@@ -101,8 +101,8 @@ when a key is released rather than pressed.
   Clicking a tile applies it immediately; arrow keys move selection and Enter applies it.
 - Run Matugen through Quickshell's attached `Process` and capture its output; do
   not detach it with `setsid -f`, which hides completion and errors. Queue the
-  latest selection instead of restarting an active Matugen process. Decode file
-  URLs before passing selected wallpaper paths to Matugen.
+  latest selection until `Process.running` is false instead of restarting an
+  active Matugen process. Decode file URLs before passing selected wallpaper paths.
 - Show the wallpaper selector in a fixed-size overlay `PanelWindow` on the
   focused monitor; animate contents without resizing the bar surface. Hide the
   original bar on that monitor while open, and start the opaque outer frame at
