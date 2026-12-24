@@ -106,11 +106,11 @@ when a key is released rather than pressed.
   bar's reserved area; verify with `hyprctl layers` that its y-position is 0.
   Size the selector to one horizontal row from the model count, cap visible
   wallpapers at four, then scroll horizontally; keep the 12 px inset between
-  the grid and its panel. After left/right movement, use
-  `positionViewAtIndex(index, ListView.Contain)` so keyboard selection scrolls
-  into view, and animate `contentX` so the viewport does not jump. Give only
-  that overlay exclusive keyboard focus while open; Enter selects and Escape
-  dismisses.
+  the grid and its panel. On left/right movement, calculate whether the selected
+  item is outside the viewport and animate `contentX` to reveal it; avoid
+  `positionViewAtIndex` for keyboard scrolling because it jumps immediately.
+  Give only that overlay exclusive keyboard focus while open; Enter selects and
+  Escape dismisses.
 - Locking should display the screen immediately; keep the opacity animation only
   for transitioning after the wallpaper is ready and fading out after
   successful authentication.

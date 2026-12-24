@@ -29,8 +29,10 @@ Item {
             return;
 
         Qt.callLater(function () {
-            if (wallpaperWindow.opened && wallpaperWindow.keyboardInteractive)
+            if (wallpaperWindow.opened && wallpaperWindow.keyboardInteractive) {
+                grid.scrollToIndex(grid.currentIndex);
                 grid.forceActiveFocus();
+            }
         });
     }
 

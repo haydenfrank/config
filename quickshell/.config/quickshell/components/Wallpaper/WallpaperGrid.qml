@@ -18,16 +18,18 @@ ListView {
     orientation: ListView.Horizontal
     contentWidth: count * itemWidth
 
-    Behavior on contentX {
-        NumberAnimation {
-            duration: 220
-            easing.type: Easing.OutCubic
-        }
-    }
-
     signal wallpaperSelected(string path)
     signal selectionMoved(int index)
     signal dismissed()
+
+    NumberAnimation {
+        id: scrollAnimation
+
+        target: grid
+        property: "contentX"
+        duration: 300
+        easing.type: Easing.OutCubic
+    }
 
     model: wallpaperModel
     clip: true
@@ -56,7 +58,26 @@ ListView {
             Math.min(grid.count - 1, grid.currentIndex + offset)
         );
         grid.currentIndex = index;
-        grid.positionViewAtIndex(index, ListView.Contain);
+        grid.scrollToIndex(index);
+    }
+
+    function scrollToIndex(index) {
+        if (index < 0 || index >= grid.count)
+            return;
+
+        const itemLeft = index * grid.itemWidth;
+        const itemRight = itemLeft + grid.itemWidth;
+        const maxContentX = Math.max(0, grid.contentWidth - grid.width);
+        let targetContentX = grid.contentX;
+
+        if (itemLeft < targetContentX)
+            targetContentX = itemLeft;
+        else if (itemRight > targetContentX + grid.width)
+            targetContentX = itemRight - grid.width;
+
+        scrollAnimation.stop();
+        scrollAnimation.to = Math.max(0, Math.min(targetContentX, maxContentX));
+        scrollAnimation.start();
     }
 
     function selectCurrentWallpaper() {
