@@ -98,6 +98,7 @@ when a key is released rather than pressed.
   render the same field layout and power controls on every lock surface.
 - The wallpaper selector is exposed through the Quickshell `wallpaper` IPC target;
   bar entry points should call `qs ipc call wallpaper toggle` instead of duplicating selector UI.
+  Clicking a tile applies it immediately; arrow keys move selection and Enter applies it.
 - Run Matugen through Quickshell's attached `Process` and capture its output; do
   not detach it with `setsid -f`, which hides completion and errors. Decode file
   URLs before passing selected wallpaper paths to Matugen.

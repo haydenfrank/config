@@ -152,13 +152,10 @@ ListView {
                 anchors.fill: parent
 
                 onClicked: {
-                    if (grid.currentIndex !== index) {
-                        grid.currentIndex = index;
-                        if (grid.keyboardInteractive)
-                            grid.forceActiveFocus();
-                    } else {
-                        grid.wallpaperSelected(fileUrl.toString());
-                    }
+                    grid.currentIndex = index;
+                    if (grid.keyboardInteractive)
+                        grid.forceActiveFocus();
+                    grid.wallpaperSelected(fileUrl.toString());
                 }
             }
         }
