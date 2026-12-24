@@ -11,8 +11,15 @@ Item {
     property real expansion: 0
     property int selectedIndex: 0
     required property int collapsedWidth
-    readonly property int expandedWidth: 800
-    readonly property int expandedHeight: 600
+    readonly property int maxVisibleWallpapers: 4
+    readonly property int wallpaperItemWidth: 194
+    readonly property int wallpaperItemHeight: 144
+    readonly property int visibleWallpaperCount: Math.max(
+        1,
+        Math.min(maxVisibleWallpapers, wallpaperModel.model.count)
+    )
+    readonly property int expandedWidth: visibleWallpaperCount * wallpaperItemWidth + 24
+    readonly property int expandedHeight: wallpaperItemHeight + 24
 
     signal closed
     signal selectionMoved(int index)
@@ -105,6 +112,8 @@ Item {
                         height: wallpaperWindow.expandedHeight - 24
 
                         wallpaperModel: wallpaperModel.model
+                        itemWidth: wallpaperWindow.wallpaperItemWidth
+                        itemHeight: wallpaperWindow.wallpaperItemHeight
                         keyboardInteractive: wallpaperWindow.keyboardInteractive
                         selectedIndex: wallpaperWindow.selectedIndex
 

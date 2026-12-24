@@ -131,7 +131,7 @@ Scope {
             implicitHeight: wallpaperSelector.expandedHeight + 34
 
             WlrLayershell.layer: WlrLayer.Overlay
-            WlrLayershell.exclusiveZone: 0
+            WlrLayershell.exclusionMode: ExclusionMode.Ignore
             WlrLayershell.keyboardFocus: visible
                 ? WlrKeyboardFocus.Exclusive
                 : WlrKeyboardFocus.None

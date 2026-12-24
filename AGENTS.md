@@ -102,8 +102,11 @@ when a key is released rather than pressed.
   focused monitor; animate contents without resizing the bar surface. Hide the
   original bar on that monitor while open, and start the opaque outer frame at
   the bar's exact bounds so it morphs into the selector without a duplicate pill.
-  Give only that overlay exclusive keyboard focus while open, keep the 12 px
-  panel inset, and preserve arrow-key plus Return/Enter selection.
+  Use `ExclusionMode.Ignore` so the overlay aligns with the bar instead of
+  shifting below its reserved layer. Size the selector to one horizontal row
+  with up to four wallpapers visible, then scroll horizontally; keep the 12 px
+  inset between the grid and its panel. Give only that overlay exclusive
+  keyboard focus while open and preserve arrow/Enter selection.
 - Locking should display the screen immediately; keep the opacity animation only
   for transitioning after the wallpaper is ready and fading out after
   successful authentication.

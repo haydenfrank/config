@@ -1,7 +1,7 @@
 import QtQuick
 import qs.config
 
-GridView {
+ListView {
     id: grid
 
     Colors {
@@ -11,18 +11,16 @@ GridView {
     property var wallpaperModel
     property bool keyboardInteractive: false
     property int selectedIndex: 0
+    property int itemWidth: 200
+    property int itemHeight: 150
 
     boundsBehavior: Flickable.StopAtBounds
+    orientation: ListView.Horizontal
+    contentWidth: count * itemWidth
 
     signal wallpaperSelected(string path)
     signal selectionMoved(int index)
     signal dismissed()
-
-    readonly property int columns: 4
-    readonly property int rows: 4
-
-    cellWidth: width / columns
-    cellHeight: height / rows
 
     model: wallpaperModel
     clip: true
@@ -51,7 +49,7 @@ GridView {
             Math.min(grid.count - 1, grid.currentIndex + offset)
         );
         grid.currentIndex = index;
-        grid.positionViewAtIndex(index, GridView.Contain);
+        grid.positionViewAtIndex(index, ListView.Contain);
     }
 
     function selectCurrentWallpaper() {
@@ -69,8 +67,8 @@ GridView {
         required property url fileUrl
         required property string fileName
 
-        width: grid.cellWidth
-        height: grid.cellHeight
+        width: grid.itemWidth
+        height: grid.itemHeight
 
         Rectangle {
             id: outerRect
@@ -130,16 +128,6 @@ GridView {
     Keys.onRightPressed: function (event) {
         event.accepted = true;
         grid.moveSelection(1);
-    }
-
-    Keys.onUpPressed: function (event) {
-        event.accepted = true;
-        grid.moveSelection(-grid.columns);
-    }
-
-    Keys.onDownPressed: function (event) {
-        event.accepted = true;
-        grid.moveSelection(grid.columns);
     }
 
     Keys.onReturnPressed: function (event) {
