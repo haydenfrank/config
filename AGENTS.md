@@ -87,17 +87,15 @@ when a key is released rather than pressed.
 - Hyprland starts Quickshell asynchronously; `hyprland/.config/hypr/modules/execs.lua`
   retries `qs ipc call lockScreen lock` until the `lockScreen` IPC handler is ready,
   so the shell starts locked.
-- Render the lock input field on every session-lock surface, but make only the
-  surface for the monitor focused when locking interactive; capture that monitor
-  before creating the session-lock surfaces.
+- Render identical password inputs on every session-lock surface and keep them
+  interactive, so typing works regardless of which screen receives keyboard
+  focus.
 - Keep the lock password text shared at the shell root so masked input mirrors
   across every lock surface; clear it when submitting authentication.
 - Quickshell uses the repository-local `password` PAM session under
   `quickshell/.config/quickshell/pam.d/`, which runs `pam_unix`.
-- Keep the same password field layout on every lock surface, but make only the
-  surface for the monitor focused when locking interactive. Automatically
-  focus that input so typing can begin without a click; render power controls
-  on every lock surface.
+- Automatically focus the password inputs when the session lock becomes secure;
+  render the same field layout and power controls on every lock surface.
 - The wallpaper selector is exposed through the Quickshell `wallpaper` IPC target;
   bar entry points should call `qs ipc call wallpaper toggle` instead of duplicating selector UI.
 - Locking should display the screen immediately; keep the opacity animation only

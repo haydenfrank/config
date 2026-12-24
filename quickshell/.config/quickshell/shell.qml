@@ -1,6 +1,5 @@
 import Quickshell
 import Quickshell.Io
-import Quickshell.Hyprland
 import Quickshell.Services.Pam
 import Quickshell.Wayland
 import QtQml
@@ -19,7 +18,6 @@ ShellRoot {
     property bool statusIsError: false
     property string colorText: ""
     property string wallpaperPath: ""
-    property string lockScreenName: ""
     property string passwordText: ""
     property string pendingPassword: ""
 
@@ -59,10 +57,6 @@ ShellRoot {
 
     function requestLock() {
         if (!root.lockRequested) {
-            const focusedMonitor = Hyprland.focusedMonitor;
-            root.lockScreenName = focusedMonitor?.name
-                ?? Quickshell.screens[0]?.name
-                ?? "";
             root.lockRequested = true;
             root.beginAuthentication();
         }
@@ -150,15 +144,11 @@ ShellRoot {
         }
 
         WlSessionLockSurface {
-            id: lockSurface
-
             color: "transparent"
 
             Lockscreen {
                 anchors.fill: parent
 
-                primary: Quickshell.screens.length === 1
-                    || lockSurface.screen?.name === root.lockScreenName
                 locked: root.lockRequested && sessionLock.secure
                 fadingOut: root.fadingOut
                 wallpaper: root.wallpaperPath

@@ -9,7 +9,6 @@ Item {
         id: colors
     }
 
-    property bool primary: false
     property bool locked: false
     property bool fadingOut: false
     property string wallpaper: ""
@@ -25,11 +24,11 @@ Item {
     signal powerAction(string action)
 
     function focusPasswordInput() {
-        if (!root.primary || !root.locked)
+        if (!root.locked)
             return;
 
         Qt.callLater(function () {
-            if (root.primary && root.locked)
+            if (root.locked)
                 passwordInput.forceActiveFocus();
         });
     }
@@ -39,7 +38,6 @@ Item {
             passwordInput.text = root.passwordText;
     }
 
-    onPrimaryChanged: focusPasswordInput()
     onLockedChanged: if (locked) focusPasswordInput()
     onVisibleChanged: if (visible) focusPasswordInput()
 
@@ -154,18 +152,18 @@ Item {
             echoMode: TextInput.Password
             passwordCharacter: "•"
             selectByMouse: false
-            enabled: root.primary
-            focus: root.primary && root.locked
+            enabled: root.locked
+            focus: root.locked
             cursorVisible: false
             cursorDelegate: Item {}
-            activeFocusOnPress: root.primary
+            activeFocusOnPress: root.locked
 
             onAccepted: {
                 root.passwordSubmitted(passwordInput.text);
             }
 
             onTextChanged: {
-                if (root.primary && text !== root.passwordText)
+                if (root.locked && text !== root.passwordText)
                     root.passwordEdited(text);
             }
 
@@ -176,7 +174,7 @@ Item {
 
             Timer {
                 interval: 100
-                running: root.primary && root.locked
+                running: root.locked
                 repeat: false
                 onTriggered: root.focusPasswordInput()
             }
