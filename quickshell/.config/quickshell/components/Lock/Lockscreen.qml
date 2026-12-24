@@ -10,13 +10,12 @@ Item {
     }
 
     property bool primary: false
+    property bool locked: false
     property bool fadingOut: false
     property string wallpaper: ""
     property string statusText: ""
     property bool statusIsError: false
     property string passwordText: ""
-    property bool fingerprintScanning: false
-    property bool fingerprintBlinkOn: true
     readonly property bool wallpaperReady: wallpaper === ""
         || backgroundImage.status === Image.Ready
         || backgroundImage.status === Image.Error
@@ -25,15 +24,24 @@ Item {
     signal passwordEdited(string password)
     signal powerAction(string action)
 
+    function focusPasswordInput() {
+        if (!root.primary || !root.locked)
+            return;
+
+        Qt.callLater(function () {
+            if (root.primary && root.locked)
+                passwordInput.forceActiveFocus();
+        });
+    }
+
     onPasswordTextChanged: {
         if (passwordInput.text !== root.passwordText)
             passwordInput.text = root.passwordText;
     }
 
-    onFingerprintScanningChanged: {
-        if (!root.fingerprintScanning)
-            root.fingerprintBlinkOn = true;
-    }
+    onPrimaryChanged: focusPasswordInput()
+    onLockedChanged: if (locked) focusPasswordInput()
+    onVisibleChanged: if (visible) focusPasswordInput()
 
     opacity: fadingOut ? 0 : wallpaperReady ? 1 : 0
 
@@ -147,7 +155,7 @@ Item {
             passwordCharacter: "•"
             selectByMouse: false
             enabled: root.primary
-            focus: root.primary
+            focus: root.primary && root.locked
             cursorVisible: false
             cursorDelegate: Item {}
             activeFocusOnPress: root.primary
@@ -163,70 +171,27 @@ Item {
 
             Component.onCompleted: {
                 passwordInput.text = root.passwordText;
-                if (root.primary)
-                    Qt.callLater(function () {
-                        passwordInput.forceActiveFocus();
-                    });
+                root.focusPasswordInput();
             }
 
             Timer {
                 interval: 100
-                running: root.primary
+                running: root.primary && root.locked
                 repeat: false
-                onTriggered: passwordInput.forceActiveFocus()
+                onTriggered: root.focusPasswordInput()
             }
         }
 
         Text {
             anchors.fill: parent
             visible: passwordInput.text === ""
-            text: "Use password or biometric authentication"
+            text: "Enter password"
             color: colors.on_surface_variant
             font.family: "SF Pro"
             font.pixelSize: 14
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
-        }
-    }
-
-    Rectangle {
-        id: fingerprintBox
-
-        anchors.right: passwordField.left
-        anchors.rightMargin: 18
-        anchors.verticalCenter: passwordField.verticalCenter
-
-        width: 60
-        height: 60
-        radius: width / 2
-        color: colors.surface_container_high
-        border.width: 2
-        border.color: colors.outline_variant
-
-        Text {
-            id: fingerprintIcon
-
-            anchors.centerIn: parent
-
-            text: "󰈷"
-            color: colors.secondary
-            font.family: "JetBrainsMono Nerd Font Propo"
-            font.pixelSize: 24
-            opacity: root.fingerprintScanning && !root.fingerprintBlinkOn ? 0.3 : 1
-
-            Behavior on opacity {
-                NumberAnimation {
-                    duration: 250
-                }
-            }
-
-            Timer {
-                interval: 500
-                running: root.fingerprintScanning
-                repeat: true
-                onTriggered: root.fingerprintBlinkOn = !root.fingerprintBlinkOn
-            }
         }
     }
 

@@ -15,7 +15,7 @@ ShellRoot {
 
     property bool lockRequested: false
     property bool fadingOut: false
-    property string statusText: "Input Password or Scan Fingerprint..."
+    property string statusText: "Enter password"
     property bool statusIsError: false
     property string colorText: ""
     property string wallpaperPath: ""
@@ -34,19 +34,12 @@ ShellRoot {
     }
 
     function beginAuthentication() {
-        root.statusText = "Input Password or Scan Fingerprint...";
+        root.statusText = "Enter password";
         root.statusIsError = false;
 
-        if (fingerprintPam.active)
-            fingerprintPam.abort();
         if (passwordPam.active)
             passwordPam.abort();
         root.pendingPassword = "";
-
-        Qt.callLater(function () {
-            if (root.lockRequested && sessionLock.secure && !fingerprintPam.active && !passwordPam.active)
-                fingerprintPam.start();
-        });
     }
 
     function submitPassword(password) {
@@ -55,9 +48,6 @@ ShellRoot {
 
         root.passwordText = "";
         root.pendingPassword = password;
-
-        if (fingerprintPam.active)
-            fingerprintPam.abort();
 
         if (passwordPam.responseRequired) {
             passwordPam.respond(password);
@@ -108,39 +98,6 @@ ShellRoot {
     }
 
     PamContext {
-        id: fingerprintPam
-
-        config: "fingerprint"
-        configDirectory: Quickshell.shellPath("pam.d")
-
-        onPamMessage: {
-            if (fingerprintPam.message !== "") {
-                root.statusText = fingerprintPam.message;
-                root.statusIsError = fingerprintPam.messageIsError;
-            }
-        }
-
-        onCompleted: function (result) {
-            if (result === PamResult.Success) {
-                root.fadingOut = true;
-                unlockTimer.start();
-            } else {
-                root.statusText = result === PamResult.MaxTries
-                    ? "Fingerprint attempts exhausted; enter password"
-                    : "Scan fingerprint or enter password";
-                root.statusIsError = true;
-                if (root.lockRequested)
-                    fingerprintRetryTimer.start();
-            }
-        }
-
-        onError: function (error) {
-            root.statusText = "Fingerprint unavailable; enter password";
-            root.statusIsError = true;
-        }
-    }
-
-    PamContext {
         id: passwordPam
 
         config: "password"
@@ -154,7 +111,7 @@ ShellRoot {
                     passwordPam.respond(password);
                 } else {
                     root.statusText = passwordPam.responseVisible
-                        ? "Input Password or Scan Fingerprint..."
+                        ? "Enter password"
                         : passwordPam.message;
                     root.statusIsError = passwordPam.messageIsError;
                 }
@@ -173,8 +130,6 @@ ShellRoot {
                     ? "Authentication temporarily unavailable"
                     : "Authentication failed";
                 root.statusIsError = true;
-                if (root.lockRequested)
-                    fingerprintRetryTimer.start();
             }
         }
 
@@ -204,10 +159,10 @@ ShellRoot {
 
                 primary: Quickshell.screens.length === 1
                     || lockSurface.screen?.name === root.lockScreenName
+                locked: root.lockRequested && sessionLock.secure
                 fadingOut: root.fadingOut
                 wallpaper: root.wallpaperPath
                 passwordText: root.passwordText
-                fingerprintScanning: fingerprintPam.active
                 statusText: root.statusText
                 statusIsError: root.statusIsError
 
@@ -231,18 +186,6 @@ ShellRoot {
 
     Process {
         id: powerProcess
-    }
-
-    Timer {
-        id: fingerprintRetryTimer
-
-        interval: 250
-        repeat: false
-
-        onTriggered: {
-            if (root.lockRequested && !fingerprintPam.active && !passwordPam.active)
-                fingerprintPam.start();
-        }
     }
 
     Timer {

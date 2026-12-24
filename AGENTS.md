@@ -92,16 +92,12 @@ when a key is released rather than pressed.
   before creating the session-lock surfaces.
 - Keep the lock password text shared at the shell root so masked input mirrors
   across every lock surface; clear it when submitting authentication.
-- Quickshell uses separate repository-local PAM sessions under
-  `quickshell/.config/quickshell/pam.d/`: `fingerprint` runs `pam_fprintd`, and
-  `password` runs `pam_unix`, allowing either method to unlock independently.
-- The lock password field displays `Use password or biometric authentication`
-  when empty, then shows only masked input while typing; keep the field wide
-  enough for that prompt, with the fingerprint icon on the left.
-- Keep the lock input centered independently, place its separate fingerprint
-  box beside it as a circle, and blink the icon while fingerprint PAM is active.
-  Render power controls on every lock surface while keeping only the focused
-  surface's input interactive.
+- Quickshell uses the repository-local `password` PAM session under
+  `quickshell/.config/quickshell/pam.d/`, which runs `pam_unix`.
+- Keep the same password field layout on every lock surface, but make only the
+  surface for the monitor focused when locking interactive. Automatically
+  focus that input so typing can begin without a click; render power controls
+  on every lock surface.
 - The wallpaper selector is exposed through the Quickshell `wallpaper` IPC target;
   bar entry points should call `qs ipc call wallpaper toggle` instead of duplicating selector UI.
 - Locking should display the screen immediately; keep the opacity animation only
