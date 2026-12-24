@@ -108,8 +108,9 @@ when a key is released rather than pressed.
   wallpapers at four, then scroll horizontally; keep the 12 px inset between
   the grid and its panel. After left/right movement, use
   `positionViewAtIndex(index, ListView.Contain)` so keyboard selection scrolls
-  into view. Give only that overlay exclusive keyboard focus while open; Enter
-  selects and Escape dismisses.
+  into view, and animate `contentX` so the viewport does not jump. Give only
+  that overlay exclusive keyboard focus while open; Enter selects and Escape
+  dismisses.
 - Locking should display the screen immediately; keep the opacity animation only
   for transitioning after the wallpaper is ready and fading out after
   successful authentication.

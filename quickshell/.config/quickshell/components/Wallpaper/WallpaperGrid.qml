@@ -18,6 +18,13 @@ ListView {
     orientation: ListView.Horizontal
     contentWidth: count * itemWidth
 
+    Behavior on contentX {
+        NumberAnimation {
+            duration: 220
+            easing.type: Easing.OutCubic
+        }
+    }
+
     signal wallpaperSelected(string path)
     signal selectionMoved(int index)
     signal dismissed()
