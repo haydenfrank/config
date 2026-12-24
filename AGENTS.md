@@ -98,6 +98,10 @@ when a key is released rather than pressed.
   render the same field layout and power controls on every lock surface.
 - The wallpaper selector is exposed through the Quickshell `wallpaper` IPC target;
   bar entry points should call `qs ipc call wallpaper toggle` instead of duplicating selector UI.
+- Animate the wallpaper selector from a single expansion value shared by its
+  inner panel and outer bar container; keep a 12 px inset between the outer
+  border and inner panel on every side. Keep arrow-key navigation and both
+  Return/Enter selection working in the focused wallpaper grid.
 - Locking should display the screen immediately; keep the opacity animation only
   for transitioning after the wallpaper is ready and fading out after
   successful authentication.

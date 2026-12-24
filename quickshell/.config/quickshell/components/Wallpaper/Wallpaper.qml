@@ -7,12 +7,20 @@ Item {
     id: wallpaperWindow
 
     property bool opened: false
+    property real expansion: opened ? 1 : 0
 
     signal closed
 
-    implicitWidth: opened ? 800 : 0
-    implicitHeight: opened ? 600 : 0
-    visible: opened
+    implicitWidth: 800 * expansion
+    implicitHeight: 600 * expansion
+    visible: opened || expansion > 0
+
+    Behavior on expansion {
+        NumberAnimation {
+            duration: 450
+            easing.type: Easing.OutCubic
+        }
+    }
 
     Colors {
         id: colors
@@ -69,7 +77,7 @@ Item {
                     id: grid
 
                     anchors.fill: parent
-                    anchors.margins: 12
+                    anchors.margins: Math.min(12, wallpaperWindow.implicitHeight / 2)
 
                     wallpaperModel: wallpaperModel.model
 

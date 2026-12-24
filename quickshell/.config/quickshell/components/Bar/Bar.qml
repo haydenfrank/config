@@ -48,8 +48,10 @@ Scope {
                 anchors.horizontalCenter: parent.horizontalCenter
                 anchors.bottom: parent.bottom
                 color: colors.surface_container
-                implicitWidth: wallpaperOpen ? wallpaperSelector.implicitWidth + 24 : barContainerRow.implicitWidth + 36
-                implicitHeight: wallpaperOpen ? wallpaperSelector.implicitHeight + 12 : 36
+                implicitWidth: barContainerRow.implicitWidth + 36
+                    + (wallpaperSelector.implicitWidth + 28 - barContainerRow.implicitWidth - 36) * wallpaperSelector.expansion
+                implicitHeight: 36
+                    + (wallpaperSelector.implicitHeight + 28 - 36) * wallpaperSelector.expansion
                 radius: 18
                 border.color: colors.outline_variant
                 border.width: 2
@@ -68,7 +70,7 @@ Scope {
 
                     anchors.centerIn: parent
                     spacing: 18
-                    visible: !wallpaperSelector.opened
+                    visible: !wallpaperOpen && wallpaperSelector.expansion === 0
 
                     Clock {
                         id: clockModule
