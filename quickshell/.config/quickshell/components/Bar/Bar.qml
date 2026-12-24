@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
+import Quickshell.Hyprland
 import Quickshell.Io
 import Quickshell.Wayland
 import qs.config
@@ -10,6 +11,7 @@ import qs.components.Wallpaper
 
 Scope {
     property bool wallpaperOpen: false
+    property int selectedWallpaperIndex: 0
 
     Colors {
         id: colors
@@ -31,9 +33,14 @@ Scope {
 
             required property var modelData
 
+            readonly property bool keyboardTarget: modelData.name === (Hyprland.focusedMonitor?.name ?? Quickshell.screens[0]?.name)
+
             screen: modelData
             color: "transparent"
-            implicitHeight: barContainer.implicitHeight + 6
+            focusable: wallpaperOpen && keyboardTarget
+            implicitHeight: wallpaperSelector.visible
+                ? wallpaperSelector.expandedHeight + 34
+                : 42
             WlrLayershell.exclusiveZone: 42
 
             anchors {
@@ -46,12 +53,13 @@ Scope {
                 id: barContainer
 
                 anchors.horizontalCenter: parent.horizontalCenter
-                anchors.bottom: parent.bottom
+                anchors.top: parent.top
+                anchors.topMargin: 6
                 color: colors.surface_container
                 implicitWidth: barContainerRow.implicitWidth + 36
-                    + (wallpaperSelector.implicitWidth + 28 - barContainerRow.implicitWidth - 36) * wallpaperSelector.expansion
+                    + (wallpaperSelector.expandedWidth + 28 - barContainerRow.implicitWidth - 36) * wallpaperSelector.expansion
                 implicitHeight: 36
-                    + (wallpaperSelector.implicitHeight + 28 - 36) * wallpaperSelector.expansion
+                    + (wallpaperSelector.expandedHeight + 28 - 36) * wallpaperSelector.expansion
                 radius: 18
                 border.color: colors.outline_variant
                 border.width: 2
@@ -61,8 +69,13 @@ Scope {
 
                     anchors.centerIn: parent
                     opened: wallpaperOpen
+                    keyboardInteractive: wallpaperOpen && barWindow.keyboardTarget
+                    selectedIndex: selectedWallpaperIndex
 
                     onClosed: wallpaperOpen = false;
+                    onSelectionMoved: function (index) {
+                        selectedWallpaperIndex = index;
+                    }
                 }
 
                 RowLayout {

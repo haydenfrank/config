@@ -100,8 +100,10 @@ when a key is released rather than pressed.
   bar entry points should call `qs ipc call wallpaper toggle` instead of duplicating selector UI.
 - Animate the wallpaper selector from a single expansion value shared by its
   inner panel and outer bar container; keep a 12 px inset between the outer
-  border and inner panel on every side. Keep arrow-key navigation and both
-  Return/Enter selection working in the focused wallpaper grid.
+  border and inner panel on every side. Keep the panel window size stable
+  during the content animation, make only the focused monitor's PanelWindow
+  keyboard-focusable while open, synchronize keyboard selection across screens,
+  and keep arrow-key navigation plus Return/Enter selection working.
 - Locking should display the screen immediately; keep the opacity animation only
   for transitioning after the wallpaper is ready and fading out after
   successful authentication.

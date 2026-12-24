@@ -9,10 +9,13 @@ GridView {
     }
 
     property var wallpaperModel
+    property bool keyboardInteractive: false
+    property int selectedIndex: 0
 
     boundsBehavior: Flickable.StopAtBounds
 
     signal wallpaperSelected(string path)
+    signal selectionMoved(int index)
 
     readonly property int columns: 4
     readonly property int rows: 4
@@ -23,10 +26,20 @@ GridView {
     model: wallpaperModel
     clip: true
 
-    focus: true
-    activeFocusOnTab: true
+    focus: keyboardInteractive
+    activeFocusOnTab: keyboardInteractive
     keyNavigationEnabled: false
     currentIndex: 0
+
+    onSelectedIndexChanged: {
+        if (selectedIndex >= 0 && selectedIndex < grid.count && grid.currentIndex !== selectedIndex)
+            grid.currentIndex = selectedIndex;
+    }
+
+    onCurrentIndexChanged: {
+        if (grid.currentIndex >= 0 && grid.currentIndex < grid.count && grid.currentIndex !== grid.selectedIndex)
+            grid.selectionMoved(grid.currentIndex);
+    }
 
     function moveSelection(offset) {
         if (grid.count === 0)
@@ -98,7 +111,8 @@ GridView {
                 onClicked: {
                     if (grid.currentIndex !== index) {
                         grid.currentIndex = index;
-                        grid.forceActiveFocus();
+                        if (grid.keyboardInteractive)
+                            grid.forceActiveFocus();
                     } else {
                         grid.wallpaperSelected(fileUrl.toString());
                     }

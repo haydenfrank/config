@@ -7,13 +7,29 @@ Item {
     id: wallpaperWindow
 
     property bool opened: false
+    property bool keyboardInteractive: false
     property real expansion: opened ? 1 : 0
+    property int selectedIndex: 0
+    readonly property int expandedWidth: 800
+    readonly property int expandedHeight: 600
 
     signal closed
+    signal selectionMoved(int index)
 
-    implicitWidth: 800 * expansion
-    implicitHeight: 600 * expansion
+    function focusGrid() {
+        if (!opened || !keyboardInteractive)
+            return;
+
+        Qt.callLater(function () {
+            if (wallpaperWindow.opened && wallpaperWindow.keyboardInteractive)
+                grid.forceActiveFocus();
+        });
+    }
+
+    implicitWidth: expandedWidth * expansion
+    implicitHeight: expandedHeight * expansion
     visible: opened || expansion > 0
+    clip: true
 
     Behavior on expansion {
         NumberAnimation {
@@ -47,7 +63,7 @@ Item {
         wallpaperWindow.closed();
     }
 
-    // Transparent fullscreen click-catcher.
+    // Click outside the panel to dismiss the selector.
     MouseArea {
         id: outsideArea
 
@@ -64,6 +80,7 @@ Item {
             radius: 20
             border.width: 2
             border.color: colors.outline_variant
+            clip: true
 
             // Prevent clicks inside the panel from reaching outsideArea.
             MouseArea {
@@ -76,10 +93,17 @@ Item {
                 WallpaperGrid {
                     id: grid
 
-                    anchors.fill: parent
-                    anchors.margins: Math.min(12, wallpaperWindow.implicitHeight / 2)
+                    anchors.centerIn: parent
+                    width: wallpaperWindow.expandedWidth - 24
+                    height: wallpaperWindow.expandedHeight - 24
 
                     wallpaperModel: wallpaperModel.model
+                    keyboardInteractive: wallpaperWindow.keyboardInteractive
+                    selectedIndex: wallpaperWindow.selectedIndex
+
+                    onSelectionMoved: function (index) {
+                        wallpaperWindow.selectionMoved(index);
+                    }
 
                     onWallpaperSelected: function (path) {
                         wallpaperWindow.setWallpaper(path);
@@ -93,11 +117,6 @@ Item {
         ThumbnailCache;
     }
 
-    onOpenedChanged: {
-        if (opened) {
-            Qt.callLater(function () {
-                grid.forceActiveFocus();
-            });
-        }
-    }
+    onOpenedChanged: focusGrid()
+    onKeyboardInteractiveChanged: focusGrid()
 }
