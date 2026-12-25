@@ -140,6 +140,7 @@ Scope {
                     Wifi {
                         id: wifiModule
 
+                        menuOpen: root.wifiMenuOpen
                         onMenuRequested: root.toggleWifiMenu()
                     }
 
