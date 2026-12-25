@@ -173,9 +173,9 @@ Item {
             }
 
             Timer {
-                interval: 100
+                interval: 250
                 running: root.locked
-                repeat: false
+                repeat: true
                 onTriggered: root.focusPasswordInput()
             }
         }

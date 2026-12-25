@@ -96,6 +96,8 @@ when a key is released rather than pressed.
   `quickshell/.config/quickshell/pam.d/`, which runs `pam_unix`.
 - Automatically focus the password inputs when the session lock becomes secure;
   render the same field layout and power controls on every lock surface.
+- Reassert password-input focus while the session lock remains active; resuming
+  from sleep can clear input focus without changing the lock state.
 - The wallpaper selector is exposed through the Quickshell `wallpaper` IPC target;
   bar entry points should call `qs ipc call wallpaper toggle` instead of duplicating selector UI.
 - Show the wallpaper selector in a fixed-size overlay `PanelWindow` on the
