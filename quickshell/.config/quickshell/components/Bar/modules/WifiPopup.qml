@@ -305,31 +305,24 @@ Scope {
 
                                         Text {
                                             Layout.fillWidth: true
-                                            text: wifiPopup.connectedNetwork
-                                                ? "Connected to " + wifiPopup.connectedNetwork.name
-                                                : !wifiPopup.wifiDevice
-                                                    ? "No Wi-Fi adapter found"
-                                                    : !Networking.wifiHardwareEnabled
-                                                        ? "Wi-Fi hardware is disabled"
-                                                        : !Networking.wifiEnabled
-                                                            ? "Wi-Fi is turned off"
-                                                            : "Available networks"
-                                            color: colors.on_surface_variant
+                                            text: wifiPopup.statusText !== ""
+                                                ? wifiPopup.statusText
+                                                : wifiPopup.connectedNetwork
+                                                    ? "Connected to " + wifiPopup.connectedNetwork.name
+                                                    : !wifiPopup.wifiDevice
+                                                        ? "No Wi-Fi adapter found"
+                                                        : !Networking.wifiHardwareEnabled
+                                                            ? "Wi-Fi hardware is disabled"
+                                                            : !Networking.wifiEnabled
+                                                                ? "Wi-Fi is turned off"
+                                                                : "Available networks"
+                                            color: wifiPopup.statusIsError && wifiPopup.statusText !== ""
+                                                ? colors.error
+                                                : colors.on_surface_variant
                                             font.family: "SF Pro Text"
                                             font.pixelSize: 12
                                             elide: Text.ElideRight
                                         }
-                                    }
-
-                                    Text {
-                                        Layout.fillWidth: true
-                                        Layout.preferredHeight: visible ? 20 : 0
-                                        visible: wifiPopup.statusText !== ""
-                                        text: wifiPopup.statusText
-                                        color: wifiPopup.statusIsError ? colors.error : colors.on_surface_variant
-                                        font.family: "SF Pro Text"
-                                        font.pixelSize: 12
-                                        elide: Text.ElideRight
                                     }
 
                                     Rectangle {
@@ -450,6 +443,12 @@ Scope {
                                                     cursorShape: Qt.PointingHandCursor
                                                     onEntered: networkList.currentIndex = networkRow.index
                                                     onClicked: wifiPopup.connectNetwork(networkRow.network)
+                                                }
+
+                                                TapHandler {
+                                                    acceptedButtons: Qt.RightButton
+                                                    enabled: !networkRow.network.stateChanging
+                                                    onTapped: wifiPopup.showNetworkActions(networkRow.network)
                                                 }
 
                                                 Connections {
