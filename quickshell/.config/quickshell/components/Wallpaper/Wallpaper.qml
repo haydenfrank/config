@@ -79,8 +79,8 @@ Item {
             anchors.top: parent.top
             anchors.topMargin: 6
             width: wallpaperWindow.collapsedWidth
-                + (wallpaperWindow.expandedWidth + 28 - wallpaperWindow.collapsedWidth) * wallpaperWindow.expansion
-            height: 36 + (wallpaperWindow.expandedHeight + 28 - 36) * wallpaperWindow.expansion
+                + (wallpaperWindow.expandedWidth + 4 - wallpaperWindow.collapsedWidth) * wallpaperWindow.expansion
+            height: 36 + (wallpaperWindow.expandedHeight + 4 - 36) * wallpaperWindow.expansion
 
             color: colors.surface_container
             radius: 18

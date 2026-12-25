@@ -165,7 +165,7 @@ Scope {
             screen: modelData
             visible: root.wallpaperOpen && keyboardTarget
             color: "transparent"
-            implicitHeight: wallpaperSelector.expandedHeight + 34
+            implicitHeight: wallpaperSelector.expandedHeight + 10
 
             WlrLayershell.layer: WlrLayer.Overlay
             WlrLayershell.exclusionMode: ExclusionMode.Ignore
