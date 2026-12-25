@@ -151,7 +151,7 @@ Rectangle {
                             height: 18
 
                             property string appClass: modelData.wayland?.appId ?? ""
-                            property var iconSource: Quickshell.iconPath(AppSearch.guessIcon(appClass), "application-default-icon")
+                            property var iconSource: Quickshell.iconPath(AppSearch.guessIcon(appClass), "application-x-executable")
 
                             IconImage {
                                 id: workspacesButtonLabelIconImage
