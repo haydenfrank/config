@@ -13,7 +13,6 @@ Item {
     property int selectedIndex: 0
     required property int collapsedWidth
     readonly property int maxVisibleWallpapers: 4
-    readonly property int wallpaperHeaderHeight: 44
     readonly property int wallpaperItemWidth: 194
     readonly property int wallpaperItemHeight: 144
     readonly property int visibleWallpaperCount: Math.max(
@@ -81,28 +80,20 @@ Item {
             anchors.topMargin: 6
             width: wallpaperWindow.collapsedWidth
                 + (wallpaperWindow.expandedWidth + 28 - wallpaperWindow.collapsedWidth) * wallpaperWindow.expansion
-            height: 36
-                + (wallpaperWindow.expandedHeight + wallpaperWindow.wallpaperHeaderHeight + 28 - 36)
-                * wallpaperWindow.expansion
+            height: 36 + (wallpaperWindow.expandedHeight + 28 - 36) * wallpaperWindow.expansion
 
             color: colors.surface_container
             radius: 18
             border.width: 2
             border.color: colors.outline_variant
 
-            Rectangle {
+            Item {
                 id: innerPanel
 
-                anchors.horizontalCenter: parent.horizontalCenter
-                anchors.top: parent.top
-                anchors.topMargin: wallpaperWindow.wallpaperHeaderHeight * wallpaperWindow.expansion
+                anchors.centerIn: parent
                 width: wallpaperWindow.expandedWidth * wallpaperWindow.expansion
                 height: wallpaperWindow.expandedHeight * wallpaperWindow.expansion
 
-                color: colors.surface_container
-                radius: 20
-                border.width: 2
-                border.color: colors.outline_variant
                 clip: true
 
                 MouseArea {
@@ -156,20 +147,6 @@ Item {
                         }
                     }
                 }
-            }
-
-            Text {
-                anchors.left: parent.left
-                anchors.leftMargin: 14
-                anchors.top: parent.top
-                anchors.topMargin: (wallpaperWindow.wallpaperHeaderHeight - implicitHeight)
-                    / 2 * wallpaperWindow.expansion
-                opacity: wallpaperWindow.expansion
-                text: "Wallpaper"
-                color: colors.on_surface
-                font.family: "SF Pro Text"
-                font.bold: true
-                font.pixelSize: 18
             }
         }
     }

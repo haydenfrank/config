@@ -122,10 +122,10 @@ when a key is released rather than pressed.
   Use `ExclusionMode.Ignore`, not `exclusiveZone: 0`, so the overlay ignores the
   bar's reserved area; verify with `hyprctl layers` that its y-position is 0.
   Size the selector to one horizontal row from the model count, cap visible
-  wallpapers at four, then scroll horizontally; keep the `Wallpaper` title in
-  the outer frame, omit the description and count badge, and keep the image row
-  inside the 12 px inset panel. On left/right
-  movement, calculate whether the selected item is outside the viewport and
+  wallpapers at four, then scroll horizontally; use a single outer frame and
+  inset the image row by 12 px. Omit the title, description, and count badge.
+  On left/right movement, calculate whether the selected item is outside the
+  viewport and
   animate `contentX` to reveal it; avoid
   `positionViewAtIndex` for keyboard scrolling because it jumps immediately.
   Use a `WheelHandler` to map wheel deltas to the same animated horizontal
