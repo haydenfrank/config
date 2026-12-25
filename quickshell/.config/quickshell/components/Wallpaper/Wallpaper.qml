@@ -155,21 +155,21 @@ Item {
                             }
                         }
                     }
-
-                    Text {
-                        anchors.left: parent.left
-                        anchors.leftMargin: 14
-                        anchors.top: parent.top
-                        anchors.topMargin: (wallpaperWindow.wallpaperHeaderHeight - implicitHeight)
-                            / 2 * wallpaperWindow.expansion
-                        opacity: wallpaperWindow.expansion
-                        text: "Wallpaper"
-                        color: colors.on_surface
-                        font.family: "SF Pro Text"
-                        font.bold: true
-                        font.pixelSize: 18
-                    }
                 }
+            }
+
+            Text {
+                anchors.left: parent.left
+                anchors.leftMargin: 14
+                anchors.top: parent.top
+                anchors.topMargin: (wallpaperWindow.wallpaperHeaderHeight - implicitHeight)
+                    / 2 * wallpaperWindow.expansion
+                opacity: wallpaperWindow.expansion
+                text: "Wallpaper"
+                color: colors.on_surface
+                font.family: "SF Pro Text"
+                font.bold: true
+                font.pixelSize: 18
             }
         }
     }
