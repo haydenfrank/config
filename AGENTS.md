@@ -220,3 +220,7 @@ exec fish
 For Neovim plugin or Lua-structure changes, restart Neovim instead of relying on
 the color-reload signal. Restart the active Quickshell shell after changing its
 QML structure.
+
+For workspace app icons, pass `application-default-icon` as the fallback
+argument to `Quickshell.iconPath` so unresolved icon guesses do not display a
+missing-image icon.
