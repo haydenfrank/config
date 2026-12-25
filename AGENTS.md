@@ -221,6 +221,6 @@ For Neovim plugin or Lua-structure changes, restart Neovim instead of relying on
 the color-reload signal. Restart the active Quickshell shell after changing its
 QML structure.
 
-For workspace app icons, pass `application-x-executable` as the fallback
-argument to `Quickshell.iconPath` so unresolved icon guesses do not display a
-missing-image icon.
+For workspace app icons, use `Quickshell.iconPath(icon, true)` to detect missing
+theme icons and render the repository-local fallback SVG for unresolved or
+generic icon names; theme fallback names may fail to resolve at runtime.

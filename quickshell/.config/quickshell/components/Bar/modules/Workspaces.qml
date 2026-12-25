@@ -151,7 +151,14 @@ Rectangle {
                             height: 18
 
                             property string appClass: modelData.wayland?.appId ?? ""
-                            property var iconSource: Quickshell.iconPath(AppSearch.guessIcon(appClass), "application-x-executable")
+                            property var iconSource: {
+                                const iconName = AppSearch.guessIcon(appClass);
+                                const iconPath = Quickshell.iconPath(iconName, true);
+                                const hasThemeIcon = iconPath.length > 0
+                                    && iconName !== "image-missing"
+                                    && iconName !== "application-x-executable";
+                                return hasThemeIcon ? iconPath : Qt.resolvedUrl("../../Assets/application-fallback.svg");
+                            }
 
                             IconImage {
                                 id: workspacesButtonLabelIconImage
