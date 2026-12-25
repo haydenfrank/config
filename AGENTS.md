@@ -71,7 +71,8 @@ when a key is released rather than pressed.
 
 - The Wi-Fi menu uses `Quickshell.Networking` in a focused `PanelWindow` overlay;
   open it with `qs ipc call wifi toggle`, scan through `WifiDevice.scannerEnabled`,
-  and connect with `Network.connect()` or `WifiNetwork.connectWithPsk()`.
+  and connect with `Network.connect()` or `WifiNetwork.connectWithPsk()`. Use
+  SF Pro Text labels and four-bar indicators for network signal strength.
 - Desktop notifications use `Quickshell.Services.Notifications.NotificationServer`
   in `quickshell/.config/quickshell/components/Bar/modules/Notifications.qml`;
   do not reintroduce SwayNC for notification delivery.

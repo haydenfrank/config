@@ -200,6 +200,7 @@ Scope {
                                             text: "Wi-Fi"
                                             color: colors.on_surface
                                             font.bold: true
+                                            font.family: "SF Pro Text"
                                             font.pixelSize: 20
                                         }
 
@@ -217,6 +218,7 @@ Scope {
                                                 color: Networking.wifiEnabled
                                                     ? colors.on_primary_container
                                                     : colors.on_surface_variant
+                                                font.family: "SF Pro Text"
                                                 font.pixelSize: 12
                                             }
 
@@ -238,6 +240,7 @@ Scope {
                                                 anchors.centerIn: parent
                                                 text: "Scan"
                                                 color: colors.on_surface_variant
+                                                font.family: "SF Pro Text"
                                                 font.pixelSize: 12
                                             }
 
@@ -268,6 +271,7 @@ Scope {
                                                             ? "Wi-Fi is turned off"
                                                             : "Available networks"
                                             color: colors.on_surface_variant
+                                            font.family: "SF Pro Text"
                                             font.pixelSize: 12
                                             elide: Text.ElideRight
                                         }
@@ -279,6 +283,7 @@ Scope {
                                         visible: wifiPopup.statusText !== ""
                                         text: wifiPopup.statusText
                                         color: wifiPopup.statusIsError ? colors.error : colors.on_surface_variant
+                                        font.family: "SF Pro Text"
                                         font.pixelSize: 12
                                         elide: Text.ElideRight
                                     }
@@ -339,6 +344,7 @@ Scope {
                                                             text: networkRow.network.name
                                                             color: colors.on_surface
                                                             font.bold: networkRow.network.connected
+                                                            font.family: "SF Pro Text"
                                                             font.pixelSize: 14
                                                             elide: Text.ElideRight
                                                         }
@@ -353,17 +359,40 @@ Scope {
                                                                         ? "Open"
                                                                         : "Secured"
                                                             color: colors.on_surface_variant
+                                                            font.family: "SF Pro Text"
                                                             font.pixelSize: 11
                                                             elide: Text.ElideRight
                                                         }
                                                     }
 
-                                                    Text {
-                                                        text: Math.round(networkRow.network.signalStrength * 100) + "%"
-                                                        color: networkRow.network.connected
-                                                            ? colors.on_primary_container
-                                                            : colors.on_surface_variant
-                                                        font.pixelSize: 12
+                                                    Item {
+                                                        Layout.preferredWidth: 24
+                                                        Layout.preferredHeight: 18
+
+                                                        Row {
+                                                            anchors.right: parent.right
+                                                            anchors.bottom: parent.bottom
+                                                            spacing: 2
+
+                                                            Repeater {
+                                                                model: 4
+
+                                                                delegate: Rectangle {
+                                                                    required property int index
+
+                                                                    width: 3
+                                                                    height: 5 + index * 3
+                                                                    radius: 1
+                                                                    color: index < Math.ceil(
+                                                                        Math.max(0, Math.min(1, networkRow.network.signalStrength)) * 4
+                                                                    )
+                                                                        ? networkRow.network.connected
+                                                                            ? colors.on_primary_container
+                                                                            : colors.primary
+                                                                        : colors.outline_variant
+                                                                }
+                                                            }
+                                                        }
                                                     }
                                                 }
 
@@ -412,6 +441,7 @@ Scope {
                                                         ? "Scanning for networks..."
                                                         : "No networks found."
                                             color: colors.on_surface_variant
+                                            font.family: "SF Pro Text"
                                             font.pixelSize: 13
                                         }
 
@@ -444,6 +474,7 @@ Scope {
                                             Layout.fillWidth: true
                                             text: "Password for " + (wifiPopup.passwordNetwork?.name ?? "")
                                             color: colors.on_surface_variant
+                                            font.family: "SF Pro Text"
                                             font.pixelSize: 12
                                             elide: Text.ElideRight
                                         }
@@ -471,6 +502,7 @@ Scope {
                                                     text: wifiPopup.passwordText
                                                     echoMode: TextInput.Password
                                                     color: colors.on_surface
+                                                    font.family: "SF Pro Text"
                                                     clip: true
                                                     focus: wifiPopup.opened && wifiPopup.passwordNetwork !== null
 
@@ -493,6 +525,7 @@ Scope {
                                                     anchors.centerIn: parent
                                                     text: "Cancel"
                                                     color: colors.on_surface_variant
+                                                    font.family: "SF Pro Text"
                                                     font.pixelSize: 12
                                                 }
 
@@ -516,6 +549,7 @@ Scope {
                                                     anchors.centerIn: parent
                                                     text: "Connect"
                                                     color: colors.on_primary_container
+                                                    font.family: "SF Pro Text"
                                                     font.pixelSize: 12
                                                 }
 
