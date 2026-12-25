@@ -76,8 +76,8 @@ when a key is released rather than pressed.
   Show Connect/Disconnect and Forget inline on the selected row; hover or keyboard
   selection changes rows without resizing the selector. Start at `currentIndex: -1`,
   animate the buttons, keep status in a fixed-height row, and enable Forget only
-  for saved networks. Overlay the password form over the network list rather than
-  adding a separate row to the main column.
+  for saved networks. Put password input directly in its network row; Enter
+  submits it and Escape cancels it.
 - Desktop notifications use `Quickshell.Services.Notifications.NotificationServer`
   in `quickshell/.config/quickshell/components/Bar/modules/Notifications.qml`;
   do not reintroduce SwayNC for notification delivery.
