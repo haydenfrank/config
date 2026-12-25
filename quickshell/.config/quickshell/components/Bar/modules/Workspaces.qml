@@ -3,13 +3,14 @@ import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Widgets
 import QtQuick.Layouts
+import qs.config
 import qs.components.Services
 
 Rectangle {
     id: workspacesModule
 
-    color: colors.surface_container_high
-    border.color: colors.outline_variant
+    color: Theme.surface(colors.surface_container_high, colors.primary)
+    border.color: Theme.outline(colors.outline_variant, colors.primary)
     border.width: 1
     radius: 18
 
@@ -90,7 +91,7 @@ Rectangle {
 
                 color: {
                     if (hovered && !focusedHere && !focusedThere)
-                        return colors.surface_container_highest;
+                        return Theme.surface(colors.surface_container_highest, colors.primary);
 
                     if (focusedHere)
                         return colors.primary;
@@ -98,7 +99,7 @@ Rectangle {
                     if (focusedThere)
                         return colors.secondary_container;
 
-                    return colors.surface_container_high;
+                    return Theme.surface(colors.surface_container_high, colors.primary);
                 }
 
                 Behavior on color {

@@ -81,10 +81,10 @@ Item {
                 + (wallpaperWindow.expandedWidth + 28 - wallpaperWindow.collapsedWidth) * wallpaperWindow.expansion
             height: 36 + (wallpaperWindow.expandedHeight + 28 - 36) * wallpaperWindow.expansion
 
-            color: colors.surface_container
+            color: Theme.surface(colors.surface_container, colors.primary)
             radius: 18
             border.width: 2
-            border.color: colors.outline_variant
+            border.color: Theme.outline(colors.outline_variant, colors.primary)
 
             Rectangle {
                 id: innerPanel
@@ -93,10 +93,10 @@ Item {
                 width: wallpaperWindow.expandedWidth * wallpaperWindow.expansion
                 height: wallpaperWindow.expandedHeight * wallpaperWindow.expansion
 
-                color: colors.surface_container
+                color: Theme.surface(colors.surface_container, colors.primary)
                 radius: 20
                 border.width: 2
-                border.color: colors.outline_variant
+                border.color: Theme.outline(colors.outline_variant, colors.primary)
                 clip: true
 
                 MouseArea {

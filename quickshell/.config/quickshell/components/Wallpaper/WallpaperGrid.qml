@@ -122,10 +122,12 @@ ListView {
             width: parent.width - 6
             height: parent.height - 6
 
-            border.color: grid.currentIndex === index ? colors.primary : colors.outline_variant
+            border.color: grid.currentIndex === index
+                ? colors.primary
+                : Theme.outline(colors.outline_variant, colors.primary)
 
             border.width: 2
-            color: colors.surface_container_high
+            color: Theme.surface(colors.surface_container_high, colors.primary)
             radius: 18
 
             Rectangle {
@@ -133,7 +135,7 @@ ListView {
                 anchors.margins: 18
 
                 border.width: 2
-                border.color: colors.outline_variant
+                border.color: Theme.outline(colors.outline_variant, colors.primary)
 
                 Image {
                     id: thumbnailImage

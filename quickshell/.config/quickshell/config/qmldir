@@ -1,2 +1,3 @@
 module qs.config
 Colors 1.0 Colors.qml
+singleton Theme 1.0 Theme.qml

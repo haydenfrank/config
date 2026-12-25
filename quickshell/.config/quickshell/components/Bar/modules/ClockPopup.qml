@@ -1,5 +1,6 @@
 import Quickshell
 import QtQuick
+import qs.config
 import qs.components.Services
 
 PopupWindow {
@@ -25,8 +26,8 @@ PopupWindow {
         id: clockPopupContainer
         anchors.fill: parent
         radius: 18
-        color: colors.surface_container
-        border.color: colors.outline_variant
+        color: Theme.surface(colors.surface_container, colors.primary)
+        border.color: Theme.outline(colors.outline_variant, colors.primary)
         border.width: 2
         Text {
             id: clockPopupLabel

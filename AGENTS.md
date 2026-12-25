@@ -69,6 +69,9 @@ when a key is released rather than pressed.
 
 ## Quickshell reference
 
+- The frosted shell palette is controlled by `qs.config.Theme`; `qs ipc call
+  theme toggle` (bound to Super+Shift+G) switches translucent, accent-tinted
+  surfaces, and Hyprland blurs the `qs-glass` layers.
 - Desktop notifications use `Quickshell.Services.Notifications.NotificationServer`
   in `quickshell/.config/quickshell/components/Bar/modules/Notifications.qml`;
   do not reintroduce SwayNC for notification delivery.

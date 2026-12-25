@@ -126,6 +126,7 @@ hl.layer_rule({ match = { namespace = "noanim" }, no_anim = true })
 hl.layer_rule({ match = { namespace = "gtk-layer-shell" }, blur = true, ignore_alpha = 0 })
 hl.layer_rule({ match = { namespace = "launcher" }, blur = true, ignore_alpha = 0.5 })
 hl.layer_rule({ match = { namespace = "notifications" }, blur = true, ignore_alpha = 0.69 })
+hl.layer_rule({ match = { namespace = "qs-glass" }, blur = true, ignore_alpha = 0.25 })
 hl.layer_rule({ match = { namespace = "logout_dialog" }, blur = true })
 hl.layer_rule({ match = { namespace = "gtk4-layer-shell" }, no_anim = true })
 
