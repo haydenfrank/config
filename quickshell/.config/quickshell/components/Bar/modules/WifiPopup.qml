@@ -13,7 +13,6 @@ Scope {
     property int collapsedWidth: 0
     property real expansion: 0
     property var passwordNetwork: null
-    property var contextNetwork: null
     property string passwordText: ""
     property string statusText: ""
     property bool statusIsError: false
@@ -45,7 +44,6 @@ Scope {
     }
 
     function connectNetwork(network) {
-        clearNetworkActions();
         passwordNetwork = null;
         passwordText = "";
         statusText = "Connecting to " + network.name + "...";
@@ -59,30 +57,12 @@ Scope {
         }
     }
 
-    function showNetworkActions(network) {
-        contextNetwork = network;
-    }
-
-    function clearNetworkActions() {
-        contextNetwork = null;
-    }
-
-    function disconnectContextNetwork() {
-        if (!contextNetwork || !contextNetwork.connected || contextNetwork.stateChanging)
+    function forgetNetwork(network) {
+        if (!network || !network.known || network.stateChanging)
             return;
 
-        statusText = "Disconnecting from " + contextNetwork.name + "...";
-        statusIsError = false;
-        contextNetwork.disconnect();
-    }
-
-    function forgetContextNetwork() {
-        if (!contextNetwork || !contextNetwork.known || contextNetwork.stateChanging)
-            return;
-
-        const networkName = contextNetwork.name;
-        contextNetwork.forget();
-        clearNetworkActions();
+        const networkName = network.name;
+        network.forget();
         statusText = "Forgot " + networkName + ".";
         statusIsError = false;
     }
@@ -132,7 +112,6 @@ Scope {
         } else {
             if (wifiDevice)
                 wifiDevice.scannerEnabled = false;
-            clearNetworkActions();
             passwordNetwork = null;
             passwordText = "";
             statusText = "";
@@ -213,10 +192,7 @@ Scope {
 
                                 Keys.onEscapePressed: function (event) {
                                     event.accepted = true;
-                                    if (wifiPopup.contextNetwork)
-                                        wifiPopup.clearNetworkActions();
-                                    else
-                                        wifiPopup.closed();
+                                    wifiPopup.closed();
                                 }
 
                                 ColumnLayout {
@@ -346,7 +322,7 @@ Scope {
                                                 required property int index
 
                                                 property var network: modelData
-                                                property bool actionsVisible: wifiPopup.contextNetwork === network
+                                                property bool actionsVisible: networkList.currentIndex === index
 
                                                 width: networkList.width
                                                 height: 48
@@ -440,7 +416,9 @@ Scope {
 
                                                         Text {
                                                             anchors.centerIn: parent
-                                                            text: "Disconnect"
+                                                            text: networkRow.network.connected
+                                                                ? "Disconnect"
+                                                                : "Connect"
                                                             color: disconnectOptionMouseArea.enabled
                                                                 ? colors.on_surface
                                                                 : colors.outline
@@ -452,10 +430,9 @@ Scope {
                                                             id: disconnectOptionMouseArea
 
                                                             anchors.fill: parent
-                                                            enabled: networkRow.network.connected
-                                                                && !networkRow.network.stateChanging
+                                                            enabled: !networkRow.network.stateChanging
                                                             cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
-                                                            onClicked: wifiPopup.disconnectContextNetwork()
+                                                            onClicked: wifiPopup.connectNetwork(networkRow.network)
                                                         }
                                                     }
 
@@ -489,7 +466,7 @@ Scope {
                                                             enabled: networkRow.network.known
                                                                 && !networkRow.network.stateChanging
                                                             cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
-                                                            onClicked: wifiPopup.forgetContextNetwork()
+                                                            onClicked: wifiPopup.forgetNetwork(networkRow.network)
                                                         }
                                                     }
                                                 }
@@ -506,12 +483,6 @@ Scope {
                                                     cursorShape: Qt.PointingHandCursor
                                                     onEntered: networkList.currentIndex = networkRow.index
                                                     onClicked: wifiPopup.connectNetwork(networkRow.network)
-                                                }
-
-                                                TapHandler {
-                                                    acceptedButtons: Qt.RightButton
-                                                    enabled: !networkRow.network.stateChanging
-                                                    onTapped: wifiPopup.showNetworkActions(networkRow.network)
                                                 }
 
                                                 Connections {
