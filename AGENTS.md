@@ -73,9 +73,9 @@ when a key is released rather than pressed.
   open it with `qs ipc call wifi toggle`, scan through `WifiDevice.scannerEnabled`,
   and connect with `Network.connect()` or `WifiNetwork.connectWithPsk()`. Use
   SF Pro Text labels and four-bar indicators for network signal strength.
-  Use a right-button `TapHandler` to reveal Disconnect and Forget actions on the
-  right. Keep connection status in a fixed-height row and enable Forget only for
-  saved networks.
+  Use a right-button `TapHandler` to reveal Disconnect and Forget inline in that
+  network's row without resizing the selector. Keep connection status in a
+  fixed-height row and enable Forget only for saved networks.
 - Desktop notifications use `Quickshell.Services.Notifications.NotificationServer`
   in `quickshell/.config/quickshell/components/Bar/modules/Notifications.qml`;
   do not reintroduce SwayNC for notification delivery.
