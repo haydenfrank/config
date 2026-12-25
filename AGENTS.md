@@ -73,8 +73,9 @@ when a key is released rather than pressed.
   open it with `qs ipc call wifi toggle`, scan through `WifiDevice.scannerEnabled`,
   and connect with `Network.connect()` or `WifiNetwork.connectWithPsk()`. Use
   SF Pro Text labels and four-bar indicators for network signal strength.
-  Show the connected SSID and rounded signal-strength percentage in a tooltip on
-  bar-icon hover, and suppress it while the Wi-Fi selector is open.
+  Show the connected Wi-Fi SSID and rounded signal percentage as `SSID (XX%)`
+  in the same SF Pro Text style as other bar dropdowns on hover; hide it while
+  the selector is open.
   Show Connect/Disconnect and Forget inline on the selected network row; hover
   and keyboard selection control it without resizing the selector. Initialize
   `ListView.currentIndex` to -1 and animate the inline action buttons. Keep

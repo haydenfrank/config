@@ -57,55 +57,38 @@ Text {
 
         visible: wifiModuleMouseArea.containsMouse && !wifiModule.menuOpen
         color: "transparent"
-        implicitWidth: 260
-        implicitHeight: wifiInfoColumn.implicitHeight + 28
+        implicitWidth: wifiInfoLabel.implicitWidth + 36
+        implicitHeight: wifiInfoLabel.implicitHeight + 18
 
         anchor.item: wifiModule
         anchor.rect.x: (wifiModule.width - implicitWidth) / 2
         anchor.rect.y: wifiModule.height + 8
 
         Rectangle {
+            id: wifiInfoPopupContainer
+
             anchors.fill: parent
             radius: 18
             color: colors.surface_container
             border.color: colors.outline_variant
             border.width: 2
 
-            Column {
-                id: wifiInfoColumn
+            Text {
+                id: wifiInfoLabel
 
-                anchors.fill: parent
-                anchors.margins: 12
-                spacing: 4
-
-                Text {
-                    width: parent.width
-                    text: wifiModule.ethernetDevice && wifiModule.ethernetDevice.connected
-                        ? "Ethernet"
-                        : wifiModule.wifiNetwork
-                            ? wifiModule.wifiNetwork.name
-                            : "Disconnected"
-                    font.family: "SF Pro Text"
-                    font.styleName: "Medium"
-                    font.bold: true
-                    font.pixelSize: 15
-                    color: colors.on_surface_variant
-                    elide: Text.ElideRight
-                }
-
-                Text {
-                    width: parent.width
-                    text: wifiModule.ethernetDevice && wifiModule.ethernetDevice.connected
-                        ? "Wired connection"
-                        : wifiModule.wifiNetwork
-                            ? "Signal strength: " + Math.round(
-                                Math.max(0, Math.min(100, wifiModule.signalStrength))
-                            ) + "%"
-                            : "Signal strength: 0%"
-                    font.family: "SF Pro Text"
-                    font.pixelSize: 13
-                    color: colors.on_surface_variant
-                }
+                anchors.centerIn: parent
+                text: wifiModule.ethernetDevice && wifiModule.ethernetDevice.connected
+                    ? "Ethernet"
+                    : wifiModule.wifiNetwork
+                        ? wifiModule.wifiNetwork.name + " ("
+                            + Math.round(Math.max(0, Math.min(100, wifiModule.signalStrength)))
+                            + "%)"
+                        : "Disconnected (0%)"
+                font.family: "SF Pro Text"
+                font.styleName: "Medium"
+                font.bold: true
+                font.pixelSize: 16
+                color: colors.on_surface_variant
             }
         }
     }
