@@ -132,8 +132,8 @@ Scope {
                     radius: 16
                     color: notification.urgency === NotificationUrgency.Critical
                         ? colors.error_container
-                        : Theme.surface(colors.surface_container, colors.primary)
-                    border.color: Theme.outline(colors.outline_variant, colors.primary)
+                        : colors.surface_container
+                    border.color: colors.outline_variant
                     border.width: 1
 
                     Behavior on opacity {

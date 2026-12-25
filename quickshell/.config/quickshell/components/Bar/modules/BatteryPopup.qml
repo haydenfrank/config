@@ -1,6 +1,5 @@
 import Quickshell
 import QtQuick
-import qs.config
 
 PopupWindow {
     id: batteryPopup
@@ -25,8 +24,8 @@ PopupWindow {
         id: batteryPopupContainer
         anchors.fill: parent
         radius: 18
-        color: Theme.surface(colors.surface_container, colors.primary)
-        border.color: Theme.outline(colors.outline_variant, colors.primary)
+        color: colors.surface_container
+        border.color: colors.outline_variant
         border.width: 2
         Text {
             id: batteryPopupLabel

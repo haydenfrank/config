@@ -8,7 +8,6 @@ import qs.components.Bar
 import qs.components.Bar.modules
 import qs.components.Lock
 import qs.components.Wallpaper
-import qs.config
 
 ShellRoot {
     id: root
@@ -198,14 +197,6 @@ ShellRoot {
 
         function lock() {
             root.requestLock();
-        }
-    }
-
-    IpcHandler {
-        target: "theme"
-
-        function toggle() {
-            Theme.toggleGlass();
         }
     }
 

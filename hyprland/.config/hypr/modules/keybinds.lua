@@ -70,7 +70,6 @@ for i = 1, 10 do
 end
 
 hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("qs ipc call lockScreen lock"))
-hl.bind(mainMod .. " + SHIFT + G", hl.dsp.exec_cmd("qs ipc call theme toggle"))
 
 local function zoomfunction(value)
 	local zoomvalue = hl.get_config("cursor:zoom_factor")

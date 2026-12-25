@@ -63,7 +63,6 @@ Scope {
             screen: modelData
             color: "transparent"
             implicitHeight: barContainer.implicitHeight + 6
-            WlrLayershell.namespace: "qs-glass"
             WlrLayershell.exclusiveZone: 42
 
             onKeyboardTargetChanged: {
@@ -83,11 +82,11 @@ Scope {
                 anchors.horizontalCenter: parent.horizontalCenter
                 anchors.bottom: parent.bottom
                 visible: !barWindow.keyboardTarget || !root.wallpaperOpen
-                color: Theme.surface(colors.surface_container, colors.primary)
+                color: colors.surface_container
                 implicitWidth: barContainerRow.implicitWidth + 36
                 implicitHeight: 36
                 radius: 18
-                border.color: Theme.outline(colors.outline_variant, colors.primary)
+                border.color: colors.outline_variant
                 border.width: 2
 
                 RowLayout {
@@ -131,7 +130,6 @@ Scope {
             color: "transparent"
             implicitHeight: wallpaperSelector.expandedHeight + 34
 
-            WlrLayershell.namespace: "qs-glass"
             WlrLayershell.layer: WlrLayer.Overlay
             WlrLayershell.exclusionMode: ExclusionMode.Ignore
             WlrLayershell.keyboardFocus: visible
