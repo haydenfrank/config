@@ -13,11 +13,13 @@ Scope {
     property int collapsedWidth: 0
     property real expansion: 0
     property var passwordNetwork: null
+    property var contextNetwork: null
+    property real actionsExpansion: 0
     property string passwordText: ""
     property string statusText: ""
     property bool statusIsError: false
 
-    readonly property int expandedWidth: 450
+    readonly property real expandedWidth: 450 + 70 * actionsExpansion
     readonly property int expandedHeight: 420
     readonly property var wifiDevice: Networking.devices.values.find(
         device => device.type === DeviceType.Wifi
@@ -44,6 +46,7 @@ Scope {
     }
 
     function connectNetwork(network) {
+        clearNetworkActions();
         passwordNetwork = null;
         passwordText = "";
         statusText = "Connecting to " + network.name + "...";
@@ -55,6 +58,36 @@ Scope {
         } else {
             network.connect();
         }
+    }
+
+    function showNetworkActions(network) {
+        contextNetwork = network;
+        actionsExpansion = 1;
+    }
+
+    function clearNetworkActions() {
+        contextNetwork = null;
+        actionsExpansion = 0;
+    }
+
+    function disconnectContextNetwork() {
+        if (!contextNetwork || !contextNetwork.connected || contextNetwork.stateChanging)
+            return;
+
+        statusText = "Disconnecting from " + contextNetwork.name + "...";
+        statusIsError = false;
+        contextNetwork.disconnect();
+    }
+
+    function forgetContextNetwork() {
+        if (!contextNetwork || !contextNetwork.known || contextNetwork.stateChanging)
+            return;
+
+        const networkName = contextNetwork.name;
+        contextNetwork.forget();
+        clearNetworkActions();
+        statusText = "Forgot " + networkName + ".";
+        statusIsError = false;
     }
 
     function supportsPsk(security) {
@@ -102,10 +135,18 @@ Scope {
         } else {
             if (wifiDevice)
                 wifiDevice.scannerEnabled = false;
+            clearNetworkActions();
             passwordNetwork = null;
             passwordText = "";
             statusText = "";
             statusIsError = false;
+        }
+    }
+
+    Behavior on actionsExpansion {
+        NumberAnimation {
+            duration: 180
+            easing.type: Easing.OutCubic
         }
     }
 
@@ -182,7 +223,10 @@ Scope {
 
                                 Keys.onEscapePressed: function (event) {
                                     event.accepted = true;
-                                    wifiPopup.closed();
+                                    if (wifiPopup.contextNetwork)
+                                        wifiPopup.clearNetworkActions();
+                                    else
+                                        wifiPopup.closed();
                                 }
 
                                 ColumnLayout {
@@ -303,6 +347,7 @@ Scope {
                                             id: networkList
 
                                             anchors.fill: parent
+                                            anchors.rightMargin: 126 * wifiPopup.actionsExpansion
                                             model: wifiPopup.wifiDevice
                                                 ? wifiPopup.wifiDevice.networks.values
                                                 : []
@@ -430,6 +475,7 @@ Scope {
 
                                         Text {
                                             anchors.centerIn: parent
+                                            anchors.horizontalCenterOffset: -63 * wifiPopup.actionsExpansion
                                             visible: networkList.count === 0
                                             text: !wifiPopup.wifiDevice
                                                 ? "No Wi-Fi adapter is available."
@@ -461,6 +507,101 @@ Scope {
                                             event.accepted = true;
                                             if (networkList.currentItem)
                                                 wifiPopup.connectNetwork(networkList.currentItem.network);
+                                        }
+
+                                        ColumnLayout {
+                                            anchors.top: parent.top
+                                            anchors.right: parent.right
+                                            anchors.bottom: parent.bottom
+                                            width: 118 * wifiPopup.actionsExpansion
+                                            spacing: 8
+                                            visible: wifiPopup.actionsExpansion > 0
+                                            opacity: wifiPopup.actionsExpansion
+
+                                            Text {
+                                                Layout.fillWidth: true
+                                                Layout.preferredHeight: 32
+                                                text: wifiPopup.contextNetwork
+                                                    ? wifiPopup.contextNetwork.name
+                                                    : ""
+                                                color: colors.on_surface_variant
+                                                font.family: "SF Pro Text"
+                                                font.pixelSize: 11
+                                                elide: Text.ElideRight
+                                                verticalAlignment: Text.AlignVCenter
+                                            }
+
+                                            Rectangle {
+                                                id: disconnectOption
+
+                                                Layout.fillWidth: true
+                                                Layout.preferredHeight: 48
+                                                radius: 12
+                                                color: disconnectOptionMouseArea.enabled
+                                                    ? colors.surface_container_high
+                                                    : colors.surface_container
+                                                border.width: 1
+                                                border.color: colors.outline_variant
+
+                                                Text {
+                                                    anchors.centerIn: parent
+                                                    text: "Disconnect"
+                                                    color: disconnectOptionMouseArea.enabled
+                                                        ? colors.on_surface
+                                                        : colors.outline
+                                                    font.family: "SF Pro Text"
+                                                    font.pixelSize: 12
+                                                }
+
+                                                MouseArea {
+                                                    id: disconnectOptionMouseArea
+
+                                                    anchors.fill: parent
+                                                    enabled: wifiPopup.contextNetwork
+                                                        && wifiPopup.contextNetwork.connected
+                                                        && !wifiPopup.contextNetwork.stateChanging
+                                                    cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+                                                    onClicked: wifiPopup.disconnectContextNetwork()
+                                                }
+                                            }
+
+                                            Rectangle {
+                                                id: forgetOption
+
+                                                Layout.fillWidth: true
+                                                Layout.preferredHeight: 48
+                                                radius: 12
+                                                color: forgetOptionMouseArea.enabled
+                                                    ? colors.surface_container_high
+                                                    : colors.surface_container
+                                                border.width: 1
+                                                border.color: colors.outline_variant
+
+                                                Text {
+                                                    anchors.centerIn: parent
+                                                    text: "Forget"
+                                                    color: forgetOptionMouseArea.enabled
+                                                        ? colors.on_surface
+                                                        : colors.outline
+                                                    font.family: "SF Pro Text"
+                                                    font.pixelSize: 12
+                                                }
+
+                                                MouseArea {
+                                                    id: forgetOptionMouseArea
+
+                                                    anchors.fill: parent
+                                                    enabled: wifiPopup.contextNetwork
+                                                        && wifiPopup.contextNetwork.known
+                                                        && !wifiPopup.contextNetwork.stateChanging
+                                                    cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+                                                    onClicked: wifiPopup.forgetContextNetwork()
+                                                }
+                                            }
+
+                                            Item {
+                                                Layout.fillHeight: true
+                                            }
                                         }
                                     }
 
