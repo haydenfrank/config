@@ -21,7 +21,7 @@ Item {
         Math.min(maxVisibleWallpapers, wallpaperModel.model.count)
     )
     readonly property int expandedWidth: Math.max(360, visibleWallpaperCount * wallpaperItemWidth + 24)
-    readonly property int expandedHeight: wallpaperItemHeight + wallpaperHeaderHeight + 36
+    readonly property int expandedHeight: wallpaperItemHeight + 24
 
     signal closed
     signal selectionMoved(int index)
@@ -81,7 +81,9 @@ Item {
             anchors.topMargin: 6
             width: wallpaperWindow.collapsedWidth
                 + (wallpaperWindow.expandedWidth + 28 - wallpaperWindow.collapsedWidth) * wallpaperWindow.expansion
-            height: 36 + (wallpaperWindow.expandedHeight + 28 - 36) * wallpaperWindow.expansion
+            height: 36
+                + (wallpaperWindow.expandedHeight + wallpaperWindow.wallpaperHeaderHeight + 28 - 36)
+                * wallpaperWindow.expansion
 
             color: colors.surface_container
             radius: 18
@@ -91,7 +93,9 @@ Item {
             Rectangle {
                 id: innerPanel
 
-                anchors.centerIn: parent
+                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.top: parent.top
+                anchors.topMargin: wallpaperWindow.wallpaperHeaderHeight * wallpaperWindow.expansion
                 width: wallpaperWindow.expandedWidth * wallpaperWindow.expansion
                 height: wallpaperWindow.expandedHeight * wallpaperWindow.expansion
 
@@ -111,56 +115,7 @@ Item {
                     ColumnLayout {
                         anchors.fill: parent
                         anchors.margins: 12
-                        spacing: 12
-
-                        RowLayout {
-                            Layout.fillWidth: true
-                            Layout.preferredHeight: wallpaperWindow.wallpaperHeaderHeight
-                            spacing: 12
-
-                            ColumnLayout {
-                                Layout.fillWidth: true
-                                spacing: 2
-
-                                Text {
-                                    Layout.fillWidth: true
-                                    text: "Choose a wallpaper"
-                                    color: colors.on_surface
-                                    font.family: "SF Pro Text"
-                                    font.bold: true
-                                    font.pixelSize: 18
-                                    elide: Text.ElideRight
-                                }
-
-                                Text {
-                                    Layout.fillWidth: true
-                                    text: "Select an image to set your background."
-                                    color: colors.on_surface_variant
-                                    font.family: "SF Pro Text"
-                                    font.pixelSize: 12
-                                    elide: Text.ElideRight
-                                }
-                            }
-
-                            Rectangle {
-                                implicitWidth: wallpaperCountLabel.implicitWidth + 20
-                                implicitHeight: 28
-                                radius: 14
-                                color: colors.primary_container
-
-                                Text {
-                                    id: wallpaperCountLabel
-
-                                    anchors.centerIn: parent
-                                    text: wallpaperModel.model.count === 1
-                                        ? "1 wallpaper"
-                                        : wallpaperModel.model.count + " wallpapers"
-                                    color: colors.on_primary_container
-                                    font.family: "SF Pro Text"
-                                    font.pixelSize: 11
-                                }
-                            }
-                        }
+                        spacing: 0
 
                         Item {
                             Layout.fillWidth: true
@@ -199,6 +154,20 @@ Item {
                                 font.pixelSize: 13
                             }
                         }
+                    }
+
+                    Text {
+                        anchors.left: parent.left
+                        anchors.leftMargin: 14
+                        anchors.top: parent.top
+                        anchors.topMargin: (wallpaperWindow.wallpaperHeaderHeight - implicitHeight)
+                            / 2 * wallpaperWindow.expansion
+                        opacity: wallpaperWindow.expansion
+                        text: "Wallpaper"
+                        color: colors.on_surface
+                        font.family: "SF Pro Text"
+                        font.bold: true
+                        font.pixelSize: 18
                     }
                 }
             }
