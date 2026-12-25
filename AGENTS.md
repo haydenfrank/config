@@ -130,7 +130,9 @@ when a key is released rather than pressed.
   `positionViewAtIndex` for keyboard scrolling because it jumps immediately.
   Use a `WheelHandler` to map wheel deltas to the same animated horizontal
   offset. Give only that overlay exclusive keyboard focus while open; Enter
-  selects and Escape dismisses.
+  selects and Escape dismisses. Copy selected wallpapers to
+  `~/Pictures/Wallpapers/active_wallpaper` before running Matugen against that
+  path, matching the Hyprland wallpaper selector.
 - Locking should display the screen immediately; keep the opacity animation only
   for transitioning after the wallpaper is ready and fading out after
   successful authentication.

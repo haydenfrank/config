@@ -12,6 +12,8 @@ Item {
     property real expansion: 0
     property int selectedIndex: 0
     required property int collapsedWidth
+    readonly property string activeWallpaperPath: Quickshell.env("HOME")
+        + "/Pictures/Wallpapers/active_wallpaper"
     readonly property int maxVisibleWallpapers: 4
     readonly property int wallpaperItemWidth: 194
     readonly property int wallpaperItemHeight: 144
@@ -48,16 +50,35 @@ Item {
     Process {
         id: matugenProcess
     }
+
+    Process {
+        id: copyWallpaperProcess
+
+        onExited: function (exitCode) {
+            if (exitCode !== 0) {
+                console.error("Failed to copy wallpaper to "
+                    + wallpaperWindow.activeWallpaperPath + " (exit code " + exitCode + ")");
+                return;
+            }
+
+            matugenProcess.command = [
+                "setsid", "-f", "matugen", "image",
+                wallpaperWindow.activeWallpaperPath,
+                "--source-color-index", "0"
+            ];
+            matugenProcess.running = true;
+        }
+    }
+
     function setWallpaper(path) {
         if (!path)
             return;
 
         if (path.startsWith("file://"))
-            path = path.substring(7);
+            path = decodeURIComponent(path.substring(7));
 
-        matugenProcess.command = ["setsid", "-f", "matugen", "image", path, "--source-color-index", "0"];
-
-        matugenProcess.running = true;
+        copyWallpaperProcess.command = ["cp", "--", path, wallpaperWindow.activeWallpaperPath];
+        copyWallpaperProcess.running = true;
 
         wallpaperWindow.closed();
     }
