@@ -1,5 +1,4 @@
 import QtQuick
-import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Widgets
 import QtQuick.Layouts
@@ -152,12 +151,8 @@ Rectangle {
 
                             property string appClass: modelData.wayland?.appId ?? ""
                             property var iconSource: {
-                                const iconName = AppSearch.guessIcon(appClass);
-                                const iconPath = Quickshell.iconPath(iconName, true);
-                                const hasThemeIcon = iconPath.length > 0
-                                    && iconName !== "image-missing"
-                                    && iconName !== "application-x-executable";
-                                return hasThemeIcon ? iconPath : Qt.resolvedUrl("../../Assets/application-fallback.svg");
+                                return AppSearch.iconPathForApp(appClass)
+                                    || Qt.resolvedUrl("../../Assets/application-fallback.svg");
                             }
 
                             IconImage {

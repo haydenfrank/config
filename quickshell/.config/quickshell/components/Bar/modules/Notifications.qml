@@ -41,12 +41,7 @@ Scope {
             return appIcon;
         }
 
-        const guessedIcon = AppSearch.guessIcon(notification.appName);
-        if (guessedIcon === "application-x-executable" || guessedIcon === "image-missing") {
-            return "";
-        }
-
-        return Quickshell.iconPath(guessedIcon, true);
+        return AppSearch.iconPathForApp(notification.appName);
     }
 
     Colors {

@@ -2,13 +2,7 @@ pragma Singleton
 
 import Quickshell
 
-/**
- * - Eases fuzzy searching for applications by name
- * - Guesses icon name for window class name
- */
 Singleton {
-    id: root
-    property real scoreThreshold: 0.2
     property var substitutions: ({
             "code-url-handler": "visual-studio-code",
             "Code": "visual-studio-code",
@@ -16,7 +10,9 @@ Singleton {
             "pavucontrol-qt": "pavucontrol",
             "wps": "wps-office2019-kprometheus",
             "wpsoffice": "wps-office2019-kprometheus",
-            "footclient": "foot"
+            "footclient": "foot",
+            "PrismLauncher": "org.prismlauncher.PrismLauncher",
+            "prismlauncher": "org.prismlauncher.PrismLauncher"
         })
     property var regexSubstitutions: [
         {
@@ -37,128 +33,39 @@ Singleton {
         }
     ]
 
-    // Deduped list to fix double icons
-    readonly property list<DesktopEntry> list: Array.from(DesktopEntries.applications.values).filter((app, index, self) => index === self.findIndex(t => (t.id === app.id)))
+    function iconPathForApp(appId: string): string {
+        if (!appId || !appId.trim())
+            return "";
 
-    readonly property var preppedNames: list.map(a => ({
-                name: Fuzzy.prepare(`${a.name} `),
-                entry: a
-            }))
+        const original = appId.trim();
+        let iconName = substitutions[original] ?? substitutions[original.toLowerCase()] ?? original;
+        const regexSubstitution = regexSubstitutions.find(rule => rule.regex.test(iconName));
+        if (regexSubstitution)
+            iconName = iconName.replace(regexSubstitution.regex, regexSubstitution.replace);
 
-    readonly property var preppedIcons: list.map(a => ({
-                name: Fuzzy.prepare(`${a.icon} `),
-                entry: a
-            }))
+        const entry = DesktopEntries.byId(original) ?? DesktopEntries.byId(iconName);
+        const heuristicEntry = DesktopEntries.heuristicLookup(original);
+        const domainName = iconName.split(".").pop();
+        const candidates = [
+            entry?.icon,
+            iconName,
+            iconName.toLowerCase(),
+            domainName,
+            domainName.toLowerCase(),
+            iconName.toLowerCase().replace(/\s+/g, "-"),
+            iconName.toLowerCase().replace(/_/g, "-"),
+            heuristicEntry?.icon
+        ];
 
-    function fuzzyQuery(search: string): var { // Idk why list<DesktopEntry> doesn't work
-        if (root.sloppySearch) {
-            const results = list.map(obj => ({
-                        entry: obj,
-                        score: Levendist.computeScore(obj.name.toLowerCase(), search.toLowerCase())
-                    })).filter(item => item.score > root.scoreThreshold).sort((a, b) => b.score - a.score);
-            return results.map(item => item.entry);
+        for (const candidate of candidates) {
+            if (!candidate || candidate === "image-missing" || candidate === "application-x-executable")
+                continue;
+
+            const iconPath = Quickshell.iconPath(candidate, true);
+            if (iconPath)
+                return iconPath;
         }
 
-        return Fuzzy.go(search, preppedNames, {
-            all: true,
-            key: "name"
-        }).map(r => {
-            return r.obj.entry;
-        });
-    }
-
-    function iconExists(iconName) {
-        if (!iconName || iconName.length == 0)
-            return false;
-        return (Quickshell.iconPath(iconName, true).length > 0) && !iconName.includes("image-missing");
-    }
-
-    function getReverseDomainNameAppName(str) {
-        return str.split('.').slice(-1)[0];
-    }
-
-    function getKebabNormalizedAppName(str) {
-        return str.toLowerCase().replace(/\s+/g, "-");
-    }
-
-    function getUndescoreToKebabAppName(str) {
-        return str.toLowerCase().replace(/_/g, "-");
-    }
-
-    function guessIcon(str) {
-        if (!str || str.length == 0)
-            return "image-missing";
-
-        // Quickshell's desktop entry lookup
-        const entry = DesktopEntries.byId(str);
-        if (entry)
-            return entry.icon;
-
-        // Normal substitutions
-        if (substitutions[str])
-            return substitutions[str];
-        if (substitutions[str.toLowerCase()])
-            return substitutions[str.toLowerCase()];
-
-        // Regex substitutions
-        for (let i = 0; i < regexSubstitutions.length; i++) {
-            const substitution = regexSubstitutions[i];
-            const replacedName = str.replace(substitution.regex, substitution.replace);
-            if (replacedName != str)
-                return replacedName;
-        }
-
-        // Icon exists -> return as is
-        if (iconExists(str))
-            return str;
-
-        // Simple guesses
-        const lowercased = str.toLowerCase();
-        if (iconExists(lowercased))
-            return lowercased;
-
-        const reverseDomainNameAppName = getReverseDomainNameAppName(str);
-        if (iconExists(reverseDomainNameAppName))
-            return reverseDomainNameAppName;
-
-        const lowercasedDomainNameAppName = reverseDomainNameAppName.toLowerCase();
-        if (iconExists(lowercasedDomainNameAppName))
-            return lowercasedDomainNameAppName;
-
-        const kebabNormalizedGuess = getKebabNormalizedAppName(str);
-        if (iconExists(kebabNormalizedGuess))
-            return kebabNormalizedGuess;
-
-        const undescoreToKebabGuess = getUndescoreToKebabAppName(str);
-        if (iconExists(undescoreToKebabGuess))
-            return undescoreToKebabGuess;
-
-        // Search in desktop entries
-        const iconSearchResults = Fuzzy.go(str, preppedIcons, {
-            all: true,
-            key: "name"
-        }).map(r => {
-            return r.obj.entry;
-        });
-        if (iconSearchResults.length > 0) {
-            const guess = iconSearchResults[0].icon;
-            if (iconExists(guess))
-                return guess;
-        }
-
-        const nameSearchResults = root.fuzzyQuery(str);
-        if (nameSearchResults.length > 0) {
-            const guess = nameSearchResults[0].icon;
-            if (iconExists(guess))
-                return guess;
-        }
-
-        // Quickshell's desktop entry lookup
-        const heuristicEntry = DesktopEntries.heuristicLookup(str);
-        if (heuristicEntry)
-            return heuristicEntry.icon;
-
-        // Give up
-        return "application-x-executable";
+        return "";
     }
 }
