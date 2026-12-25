@@ -14,11 +14,21 @@ Scope {
 
     property bool wallpaperOpen: false
     property string wallpaperFocusScreenName: ""
+    property bool wifiMenuOpen: false
+    property string wifiMenuFocusScreenName: ""
     property int collapsedBarWidth: 0
     property int selectedWallpaperIndex: 0
     property real wallpaperExpansion: 0
+    property real wifiMenuExpansion: 0
 
     Behavior on wallpaperExpansion {
+        NumberAnimation {
+            duration: 180
+            easing.type: Easing.OutCubic
+        }
+    }
+
+    Behavior on wifiMenuExpansion {
         NumberAnimation {
             duration: 180
             easing.type: Easing.OutCubic
@@ -33,6 +43,7 @@ Scope {
         if (root.wallpaperOpen) {
             root.wallpaperOpen = false;
         } else {
+            root.wifiMenuOpen = false;
             root.wallpaperFocusScreenName = Hyprland.focusedMonitor?.name
                 ?? Quickshell.screens[0]?.name
                 ?? "";
@@ -40,13 +51,34 @@ Scope {
         }
     }
 
+    function toggleWifiMenu() {
+        if (root.wifiMenuOpen) {
+            root.wifiMenuOpen = false;
+        } else {
+            root.wallpaperOpen = false;
+            root.wifiMenuFocusScreenName = Hyprland.focusedMonitor?.name
+                ?? Quickshell.screens[0]?.name
+                ?? "";
+            root.wifiMenuOpen = true;
+        }
+    }
+
     onWallpaperOpenChanged: root.wallpaperExpansion = root.wallpaperOpen ? 1 : 0
+    onWifiMenuOpenChanged: root.wifiMenuExpansion = root.wifiMenuOpen ? 1 : 0
 
     IpcHandler {
         target: "wallpaper"
 
         function toggle() {
             root.toggleWallpaper();
+        }
+    }
+
+    IpcHandler {
+        target: "wifi"
+
+        function toggle() {
+            root.toggleWifiMenu();
         }
     }
 
@@ -58,15 +90,17 @@ Scope {
 
             required property var modelData
 
-            readonly property bool keyboardTarget: modelData.name === root.wallpaperFocusScreenName
+            readonly property bool overlayTarget: (root.wallpaperOpen
+                && modelData.name === root.wallpaperFocusScreenName)
+                || (root.wifiMenuOpen && modelData.name === root.wifiMenuFocusScreenName)
 
             screen: modelData
             color: "transparent"
             implicitHeight: barContainer.implicitHeight + 6
             WlrLayershell.exclusiveZone: 42
 
-            onKeyboardTargetChanged: {
-                if (keyboardTarget)
+            onOverlayTargetChanged: {
+                if (overlayTarget)
                     root.collapsedBarWidth = barContainer.width;
             }
 
@@ -81,7 +115,7 @@ Scope {
 
                 anchors.horizontalCenter: parent.horizontalCenter
                 anchors.bottom: parent.bottom
-                visible: !barWindow.keyboardTarget || !root.wallpaperOpen
+                visible: !barWindow.overlayTarget
                 color: colors.surface_container
                 implicitWidth: barContainerRow.implicitWidth + 36
                 implicitHeight: 36
@@ -105,6 +139,8 @@ Scope {
 
                     Wifi {
                         id: wifiModule
+
+                        onMenuRequested: root.toggleWifiMenu()
                     }
 
                     Battery {
@@ -158,6 +194,15 @@ Scope {
                 }
             }
         }
+    }
+
+    WifiPopup {
+        opened: root.wifiMenuOpen
+        focusScreenName: root.wifiMenuFocusScreenName
+        collapsedWidth: root.collapsedBarWidth
+        expansion: root.wifiMenuExpansion
+
+        onClosed: root.wifiMenuOpen = false
     }
 
     IpcHandler {

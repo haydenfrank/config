@@ -1,10 +1,10 @@
 import QtQuick
 import Quickshell.Networking
-import Quickshell
-import qs.components.Bar.modules
 
 Text {
     id: wifiModule
+    signal menuRequested
+
     property var wifiIcons: ["󰤯" // disconnected
         , "󰤟" // 1-25%
         , "󰤢" // 26-50%
@@ -49,22 +49,11 @@ Text {
     font.pixelSize: 16
     color: colors.primary
 
-    WifiPopup {
-        id: wifiPopup
-        wifiModule: wifiModule
-    }
     MouseArea {
         anchors.fill: parent
         hoverEnabled: true
-        onEntered: {
+        onEntered:
             cursorShape = Qt.PointingHandCursor;
-            wifiPopup.toggle();
-        }
-        onExited: {
-            wifiPopup.toggle();
-        }
-        onClicked: {
-            Quickshell.execDetached(["bash", Quickshell.shellDir + "/scripts/open-nm-sidebar.sh"]);
-        }
+        onClicked: wifiModule.menuRequested()
     }
 }

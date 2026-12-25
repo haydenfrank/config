@@ -9,5 +9,3 @@ else
     gsettings set org.gnome.desktop.interface color-scheme prefer-dark
     gsettings set org.gnome.desktop.interface color-scheme prefer-light
 fi
-
-pgrep -x nm-sidebar-gui >/dev/null && killall -9 nm-sidebar-gui
