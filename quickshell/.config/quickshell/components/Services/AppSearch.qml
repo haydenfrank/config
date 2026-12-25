@@ -32,6 +32,24 @@ Singleton {
             "replace": "system-lock-screen"
         }
     ]
+    readonly property var searchableEntries: {
+        const apps = Array.from(DesktopEntries.applications.values)
+            .filter((app, index, entries) => index === entries.findIndex(entry => entry.id === app.id));
+        return apps.map(entry => ({
+                    name: Fuzzy.prepare(`${entry.icon} `),
+                    entry
+                })).concat(apps.map(entry => ({
+                    name: Fuzzy.prepare(`${entry.name} `),
+                    entry
+                })));
+    }
+
+    function iconPathForName(iconName: string): string {
+        if (!iconName || iconName === "image-missing" || iconName === "application-x-executable")
+            return "";
+
+        return Quickshell.iconPath(iconName, true);
+    }
 
     function iconPathForApp(appId: string): string {
         if (!appId || !appId.trim())
@@ -58,10 +76,17 @@ Singleton {
         ];
 
         for (const candidate of candidates) {
-            if (!candidate || candidate === "image-missing" || candidate === "application-x-executable")
-                continue;
+            const iconPath = iconPathForName(candidate);
+            if (iconPath)
+                return iconPath;
+        }
 
-            const iconPath = Quickshell.iconPath(candidate, true);
+        const matches = Fuzzy.go(original, searchableEntries, {
+            all: true,
+            key: "name"
+        });
+        for (const match of matches) {
+            const iconPath = iconPathForName(match.obj.entry.icon);
             if (iconPath)
                 return iconPath;
         }

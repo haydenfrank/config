@@ -221,6 +221,7 @@ For Neovim plugin or Lua-structure changes, restart Neovim instead of relying on
 the color-reload signal. Restart the active Quickshell shell after changing its
 QML structure.
 
-`AppSearch.iconPathForApp` returns a verified theme icon path or an empty string.
-Workspace icons use the repository-local SVG when resolution fails; notification
-icons stay hidden when no app icon resolves.
+`AppSearch.iconPathForApp` checks explicit aliases, desktop entries, normalized
+names, then fuzzy-matches the app ID against desktop-entry names and icons. It
+returns a verified theme icon path or an empty string. Workspace icons use the
+repository-local SVG when resolution fails; notification icons stay hidden.
