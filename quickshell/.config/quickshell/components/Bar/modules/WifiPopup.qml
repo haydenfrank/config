@@ -534,7 +534,6 @@ Scope {
                                                             anchors.rightMargin: 10
                                                             verticalAlignment: TextInput.AlignVCenter
                                                             text: wifiPopup.passwordText
-                                                            placeholderText: "Password"
                                                             echoMode: TextInput.Password
                                                             color: colors.on_surface
                                                             font.family: "SF Pro Text"
@@ -554,6 +553,18 @@ Scope {
                                                                 wifiPopup.passwordNetwork = null;
                                                                 wifiPopup.passwordText = "";
                                                             }
+                                                        }
+
+                                                        Text {
+                                                            anchors.fill: parent
+                                                            anchors.leftMargin: 10
+                                                            anchors.rightMargin: 10
+                                                            text: "Password"
+                                                            visible: passwordInput.text === ""
+                                                            color: colors.outline
+                                                            font.family: "SF Pro Text"
+                                                            font.pixelSize: 12
+                                                            verticalAlignment: Text.AlignVCenter
                                                         }
                                                     }
                                                 }

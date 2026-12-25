@@ -78,6 +78,8 @@ when a key is released rather than pressed.
   animate the buttons, keep status in a fixed-height row, and enable Forget only
   for saved networks. Put password input directly in its network row; Enter
   submits it and Escape cancels it.
+  Use a sibling `Text` for a `TextInput` placeholder; `TextInput` has no
+  `placeholderText` property.
 - Desktop notifications use `Quickshell.Services.Notifications.NotificationServer`
   in `quickshell/.config/quickshell/components/Bar/modules/Notifications.qml`;
   do not reintroduce SwayNC for notification delivery.
