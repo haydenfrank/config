@@ -312,7 +312,7 @@ Scope {
                                             spacing: 4
                                             clip: true
                                             boundsBehavior: Flickable.StopAtBounds
-                                            currentIndex: 0
+                                            currentIndex: -1
                                             focus: wifiPopup.opened && !wifiPopup.passwordNetwork
 
                                             delegate: Rectangle {
@@ -323,17 +323,23 @@ Scope {
 
                                                 property var network: modelData
                                                 property bool actionsVisible: networkList.currentIndex === index
+                                                property real actionsProgress: actionsVisible ? 1 : 0
 
                                                 width: networkList.width
                                                 height: 48
                                                 radius: 12
                                                 color: network.connected
                                                     ? colors.primary_container
-                                                    : actionsVisible
-                                                        || networkList.currentIndex === index
-                                                        || networkMouseArea.containsMouse
+                                                    : actionsVisible || networkMouseArea.containsMouse
                                                         ? colors.surface_container_high
                                                         : "transparent"
+
+                                                Behavior on actionsProgress {
+                                                    NumberAnimation {
+                                                        duration: 180
+                                                        easing.type: Easing.OutCubic
+                                                    }
+                                                }
 
                                                 RowLayout {
                                                     anchors.fill: parent
@@ -404,10 +410,11 @@ Scope {
                                                     Rectangle {
                                                         id: disconnectOption
 
-                                                        visible: networkRow.actionsVisible
-                                                        Layout.preferredWidth: visible ? 82 : 0
+                                                        visible: networkRow.actionsProgress > 0
+                                                        Layout.preferredWidth: 82 * networkRow.actionsProgress
                                                         Layout.preferredHeight: 30
                                                         radius: 10
+                                                        opacity: networkRow.actionsProgress
                                                         color: disconnectOptionMouseArea.enabled
                                                             ? colors.surface_container_high
                                                             : colors.surface_container
@@ -430,7 +437,8 @@ Scope {
                                                             id: disconnectOptionMouseArea
 
                                                             anchors.fill: parent
-                                                            enabled: !networkRow.network.stateChanging
+                                                            enabled: networkRow.actionsProgress > 0.98
+                                                                && !networkRow.network.stateChanging
                                                             cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
                                                             onClicked: wifiPopup.connectNetwork(networkRow.network)
                                                         }
@@ -439,10 +447,11 @@ Scope {
                                                     Rectangle {
                                                         id: forgetOption
 
-                                                        visible: networkRow.actionsVisible
-                                                        Layout.preferredWidth: visible ? 62 : 0
+                                                        visible: networkRow.actionsProgress > 0
+                                                        Layout.preferredWidth: 62 * networkRow.actionsProgress
                                                         Layout.preferredHeight: 30
                                                         radius: 10
+                                                        opacity: networkRow.actionsProgress
                                                         color: forgetOptionMouseArea.enabled
                                                             ? colors.surface_container_high
                                                             : colors.surface_container
@@ -463,7 +472,8 @@ Scope {
                                                             id: forgetOptionMouseArea
 
                                                             anchors.fill: parent
-                                                            enabled: networkRow.network.known
+                                                            enabled: networkRow.actionsProgress > 0.98
+                                                                && networkRow.network.known
                                                                 && !networkRow.network.stateChanging
                                                             cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
                                                             onClicked: wifiPopup.forgetNetwork(networkRow.network)
@@ -477,7 +487,7 @@ Scope {
                                                     anchors.left: parent.left
                                                     anchors.top: parent.top
                                                     anchors.bottom: parent.bottom
-                                                    width: networkRow.width - (networkRow.actionsVisible ? 168 : 0)
+                                                    width: networkRow.width - 168 * networkRow.actionsProgress
                                                     enabled: !networkRow.network.stateChanging
                                                     hoverEnabled: true
                                                     cursorShape: Qt.PointingHandCursor
