@@ -320,7 +320,7 @@ Scope {
                                             clip: true
                                             boundsBehavior: Flickable.StopAtBounds
                                             currentIndex: -1
-                                            focus: wifiPopup.opened && !wifiPopup.passwordNetwork
+                                            focus: wifiPopup.opened
 
                                             delegate: Rectangle {
                                                 id: networkRow
@@ -332,6 +332,15 @@ Scope {
                                                 property bool actionsVisible: wifiPopup.selectedNetworkIndex === index
                                                 property real actionsProgress: actionsVisible ? 1 : 0
                                                 property bool passwordEntry: wifiPopup.passwordNetwork === network
+
+                                                onPasswordEntryChanged: {
+                                                    if (passwordEntry) {
+                                                        Qt.callLater(function () {
+                                                            if (networkRow.passwordEntry)
+                                                                passwordInput.forceActiveFocus();
+                                                        });
+                                                    }
+                                                }
 
                                                 width: networkList.width
                                                 height: 48
@@ -578,7 +587,7 @@ Scope {
                                                     anchors.right: parent.right
                                                     anchors.rightMargin: 12 + 162 * networkRow.actionsProgress
                                                     enabled: !networkRow.network.stateChanging
-                                                        && !networkRow.passwordEntry
+                                                        && !wifiPopup.passwordNetwork
                                                     hoverEnabled: true
                                                     cursorShape: Qt.PointingHandCursor
                                                     onPositionChanged: {
@@ -603,6 +612,8 @@ Scope {
                                                     }
 
                                                     function onConnectionFailed(reason) {
+                                                        wifiPopup.selectedNetworkIndex = networkRow.index;
+                                                        networkList.currentIndex = networkRow.index;
                                                         wifiPopup.handleConnectionFailure(networkRow.network, reason);
                                                     }
                                                 }
@@ -627,6 +638,9 @@ Scope {
                                         }
 
                                         Keys.onUpPressed: function (event) {
+                                            if (wifiPopup.passwordNetwork)
+                                                return;
+
                                             event.accepted = true;
                                             if (networkList.count > 0) {
                                                 wifiPopup.selectedNetworkIndex = Math.max(
@@ -638,6 +652,9 @@ Scope {
                                         }
 
                                         Keys.onDownPressed: function (event) {
+                                            if (wifiPopup.passwordNetwork)
+                                                return;
+
                                             event.accepted = true;
                                             if (networkList.count > 0) {
                                                 wifiPopup.selectedNetworkIndex = Math.min(
@@ -649,6 +666,9 @@ Scope {
                                         }
 
                                         Keys.onReturnPressed: function (event) {
+                                            if (wifiPopup.passwordNetwork)
+                                                return;
+
                                             event.accepted = true;
                                             if (wifiPopup.selectedNetworkIndex >= 0
                                                 && networkList.currentItem) {

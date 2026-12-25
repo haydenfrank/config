@@ -73,13 +73,14 @@ when a key is released rather than pressed.
   open it with `qs ipc call wifi toggle`, scan through `WifiDevice.scannerEnabled`,
   and connect with `Network.connect()` or `WifiNetwork.connectWithPsk()`. Use
   SF Pro Text labels and four-bar indicators for network signal strength.
-  Show Connect/Disconnect and Forget inline on the selected row; hover or keyboard
-  selection changes rows without resizing the selector. Start at `currentIndex: -1`,
-  animate the buttons, keep status in a fixed-height row, and enable Forget only
-  for saved networks. Put password input directly in its network row; Enter
-  submits it and Escape cancels it.
-  Use a sibling `Text` for a `TextInput` placeholder; `TextInput` has no
-  `placeholderText` property.
+  Show Connect/Disconnect and Forget inline on the selected network row; hover
+  and keyboard selection control it without resizing the selector. Initialize
+  `ListView.currentIndex` to -1 and animate the inline action buttons. Keep
+  connection status in a fixed-height row and enable Forget only for saved
+  networks. Put password entry inline in its network row; Enter submits it and
+  Escape cancels it. Use a sibling `Text` for a `TextInput` placeholder;
+  `TextInput` has no `placeholderText` property. Lock selection to the prompted
+  network and call `TextInput.forceActiveFocus()` when its editor appears.
 - Desktop notifications use `Quickshell.Services.Notifications.NotificationServer`
   in `quickshell/.config/quickshell/components/Bar/modules/Notifications.qml`;
   do not reintroduce SwayNC for notification delivery.
