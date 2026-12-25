@@ -12,6 +12,7 @@ Scope {
     property string focusScreenName: ""
     property int collapsedWidth: 0
     property real expansion: 0
+    property int selectedNetworkIndex: -1
     property var passwordNetwork: null
     property string passwordText: ""
     property string statusText: ""
@@ -106,6 +107,7 @@ Scope {
     }
 
     onOpenedChanged: {
+        selectedNetworkIndex = -1;
         if (opened) {
             if (wifiDevice && Networking.wifiEnabled && Networking.wifiHardwareEnabled)
                 wifiDevice.scannerEnabled = true;
@@ -322,7 +324,7 @@ Scope {
                                                 required property int index
 
                                                 property var network: modelData
-                                                property bool actionsVisible: networkList.currentIndex === index
+                                                property bool actionsVisible: wifiPopup.selectedNetworkIndex === index
                                                 property real actionsProgress: actionsVisible ? 1 : 0
 
                                                 width: networkList.width
@@ -330,13 +332,13 @@ Scope {
                                                 radius: 12
                                                 color: network.connected
                                                     ? colors.primary_container
-                                                    : actionsVisible || networkMouseArea.containsMouse
+                                                    : actionsVisible
                                                         ? colors.surface_container_high
                                                         : "transparent"
 
                                                 Behavior on actionsProgress {
                                                     NumberAnimation {
-                                                        duration: 180
+                                                        duration: 240
                                                         easing.type: Easing.OutCubic
                                                     }
                                                 }
@@ -344,7 +346,7 @@ Scope {
                                                 RowLayout {
                                                     anchors.fill: parent
                                                     anchors.leftMargin: 12
-                                                    anchors.rightMargin: 12
+                                                    anchors.rightMargin: 12 + 162 * networkRow.actionsProgress
                                                     spacing: 10
 
                                                     ColumnLayout {
@@ -407,15 +409,24 @@ Scope {
                                                         }
                                                     }
 
-                                                    Rectangle {
-                                                        id: disconnectOption
+                                                }
 
-                                                        visible: networkRow.actionsProgress > 0
-                                                        Layout.preferredWidth: 82 * networkRow.actionsProgress
-                                                        Layout.preferredHeight: 30
+                                                Row {
+                                                    anchors.right: parent.right
+                                                    anchors.rightMargin: 12
+                                                    anchors.verticalCenter: parent.verticalCenter
+                                                    width: 152 * networkRow.actionsProgress
+                                                    height: 30
+                                                    spacing: 8
+                                                    clip: true
+                                                    visible: networkRow.actionsProgress > 0
+                                                    opacity: networkRow.actionsProgress
+
+                                                    Rectangle {
+                                                        width: 82
+                                                        height: 30
                                                         radius: 10
-                                                        opacity: networkRow.actionsProgress
-                                                        color: disconnectOptionMouseArea.enabled
+                                                        color: connectOptionMouseArea.enabled
                                                             ? colors.surface_container_high
                                                             : colors.surface_container
                                                         border.width: 1
@@ -426,7 +437,7 @@ Scope {
                                                             text: networkRow.network.connected
                                                                 ? "Disconnect"
                                                                 : "Connect"
-                                                            color: disconnectOptionMouseArea.enabled
+                                                            color: connectOptionMouseArea.enabled
                                                                 ? colors.on_surface
                                                                 : colors.outline
                                                             font.family: "SF Pro Text"
@@ -434,7 +445,7 @@ Scope {
                                                         }
 
                                                         MouseArea {
-                                                            id: disconnectOptionMouseArea
+                                                            id: connectOptionMouseArea
 
                                                             anchors.fill: parent
                                                             enabled: networkRow.actionsProgress > 0.98
@@ -445,13 +456,9 @@ Scope {
                                                     }
 
                                                     Rectangle {
-                                                        id: forgetOption
-
-                                                        visible: networkRow.actionsProgress > 0
-                                                        Layout.preferredWidth: 62 * networkRow.actionsProgress
-                                                        Layout.preferredHeight: 30
+                                                        width: 62
+                                                        height: 30
                                                         radius: 10
-                                                        opacity: networkRow.actionsProgress
                                                         color: forgetOptionMouseArea.enabled
                                                             ? colors.surface_container_high
                                                             : colors.surface_container
@@ -476,7 +483,11 @@ Scope {
                                                                 && networkRow.network.known
                                                                 && !networkRow.network.stateChanging
                                                             cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
-                                                            onClicked: wifiPopup.forgetNetwork(networkRow.network)
+                                                            onClicked: {
+                                                                wifiPopup.selectedNetworkIndex = -1;
+                                                                networkList.currentIndex = -1;
+                                                                wifiPopup.forgetNetwork(networkRow.network);
+                                                            }
                                                         }
                                                     }
                                                 }
@@ -487,11 +498,15 @@ Scope {
                                                     anchors.left: parent.left
                                                     anchors.top: parent.top
                                                     anchors.bottom: parent.bottom
-                                                    width: networkRow.width - 168 * networkRow.actionsProgress
+                                                    anchors.right: parent.right
+                                                    anchors.rightMargin: 12 + 162 * networkRow.actionsProgress
                                                     enabled: !networkRow.network.stateChanging
                                                     hoverEnabled: true
                                                     cursorShape: Qt.PointingHandCursor
-                                                    onEntered: networkList.currentIndex = networkRow.index
+                                                    onPositionChanged: {
+                                                        wifiPopup.selectedNetworkIndex = networkRow.index;
+                                                        networkList.currentIndex = networkRow.index;
+                                                    }
                                                     onClicked: wifiPopup.connectNetwork(networkRow.network)
                                                 }
 
@@ -535,121 +550,153 @@ Scope {
 
                                         Keys.onUpPressed: function (event) {
                                             event.accepted = true;
-                                            if (networkList.count > 0)
-                                                networkList.currentIndex = Math.max(0, networkList.currentIndex - 1);
+                                            if (networkList.count > 0) {
+                                                wifiPopup.selectedNetworkIndex = Math.max(
+                                                    0,
+                                                    wifiPopup.selectedNetworkIndex - 1
+                                                );
+                                                networkList.currentIndex = wifiPopup.selectedNetworkIndex;
+                                            }
                                         }
 
                                         Keys.onDownPressed: function (event) {
                                             event.accepted = true;
-                                            if (networkList.count > 0)
-                                                networkList.currentIndex = Math.min(networkList.count - 1, networkList.currentIndex + 1);
+                                            if (networkList.count > 0) {
+                                                wifiPopup.selectedNetworkIndex = Math.min(
+                                                    networkList.count - 1,
+                                                    wifiPopup.selectedNetworkIndex + 1
+                                                );
+                                                networkList.currentIndex = wifiPopup.selectedNetworkIndex;
+                                            }
                                         }
 
                                         Keys.onReturnPressed: function (event) {
                                             event.accepted = true;
-                                            if (networkList.currentItem)
+                                            if (wifiPopup.selectedNetworkIndex >= 0
+                                                && networkList.currentItem) {
                                                 wifiPopup.connectNetwork(networkList.currentItem.network);
+                                            }
                                         }
 
-                                    }
+                                        Rectangle {
+                                            id: passwordOverlay
 
-                                    ColumnLayout {
-                                        Layout.fillWidth: true
-                                        Layout.preferredHeight: visible ? 92 : 0
-                                        spacing: 6
-                                        visible: wifiPopup.passwordNetwork !== null
+                                            anchors.centerIn: parent
+                                            width: Math.min(parent.width - 24, 380)
+                                            height: 104
+                                            radius: 16
+                                            color: colors.surface_container
+                                            border.width: 1
+                                            border.color: colors.outline_variant
+                                            visible: wifiPopup.passwordNetwork !== null
+                                            z: 2
 
-                                        Text {
-                                            Layout.fillWidth: true
-                                            text: "Password for " + (wifiPopup.passwordNetwork?.name ?? "")
-                                            color: colors.on_surface_variant
-                                            font.family: "SF Pro Text"
-                                            font.pixelSize: 12
-                                            elide: Text.ElideRight
-                                        }
-
-                                        RowLayout {
-                                            Layout.fillWidth: true
-                                            Layout.preferredHeight: 42
-                                            spacing: 8
-
-                                            Rectangle {
-                                                Layout.fillWidth: true
-                                                Layout.fillHeight: true
-                                                radius: 12
-                                                color: colors.surface_container_high
-                                                border.width: 1
-                                                border.color: colors.outline_variant
-
-                                                TextInput {
-                                                    id: passwordInput
-
-                                                    anchors.fill: parent
-                                                    anchors.leftMargin: 10
-                                                    anchors.rightMargin: 10
-                                                    verticalAlignment: TextInput.AlignVCenter
-                                                    text: wifiPopup.passwordText
-                                                    echoMode: TextInput.Password
-                                                    color: colors.on_surface
-                                                    font.family: "SF Pro Text"
-                                                    clip: true
-                                                    focus: wifiPopup.opened && wifiPopup.passwordNetwork !== null
-
-                                                    onTextEdited: wifiPopup.passwordText = text
-
-                                                    Keys.onReturnPressed: function (event) {
-                                                        event.accepted = true;
-                                                        wifiPopup.submitPassword();
-                                                    }
-                                                }
+                                            MouseArea {
+                                                anchors.fill: parent
+                                                onClicked: mouse.accepted = true
                                             }
 
-                                            Rectangle {
-                                                implicitWidth: 62
-                                                Layout.fillHeight: true
-                                                radius: 12
-                                                color: colors.surface_container_high
+                                            ColumnLayout {
+                                                anchors.fill: parent
+                                                anchors.margins: 12
+                                                spacing: 6
 
                                                 Text {
-                                                    anchors.centerIn: parent
-                                                    text: "Cancel"
+                                                    Layout.fillWidth: true
+                                                    Layout.preferredHeight: 16
+                                                    text: "Password for " + (wifiPopup.passwordNetwork?.name ?? "")
                                                     color: colors.on_surface_variant
                                                     font.family: "SF Pro Text"
                                                     font.pixelSize: 12
+                                                    elide: Text.ElideRight
                                                 }
 
-                                                MouseArea {
-                                                    anchors.fill: parent
-                                                    cursorShape: Qt.PointingHandCursor
-                                                    onClicked: {
-                                                        wifiPopup.passwordNetwork = null;
-                                                        wifiPopup.passwordText = "";
+                                                RowLayout {
+                                                    Layout.fillWidth: true
+                                                    Layout.preferredHeight: 42
+                                                    spacing: 8
+
+                                                    Rectangle {
+                                                        Layout.fillWidth: true
+                                                        Layout.fillHeight: true
+                                                        radius: 12
+                                                        color: colors.surface_container_high
+                                                        border.width: 1
+                                                        border.color: colors.outline_variant
+
+                                                        TextInput {
+                                                            id: passwordInput
+
+                                                            anchors.fill: parent
+                                                            anchors.leftMargin: 10
+                                                            anchors.rightMargin: 10
+                                                            verticalAlignment: TextInput.AlignVCenter
+                                                            text: wifiPopup.passwordText
+                                                            echoMode: TextInput.Password
+                                                            color: colors.on_surface
+                                                            font.family: "SF Pro Text"
+                                                            clip: true
+                                                            focus: wifiPopup.opened
+                                                                && wifiPopup.passwordNetwork !== null
+
+                                                            onTextEdited: wifiPopup.passwordText = text
+
+                                                            Keys.onReturnPressed: function (event) {
+                                                                event.accepted = true;
+                                                                wifiPopup.submitPassword();
+                                                            }
+                                                        }
                                                     }
-                                                }
-                                            }
 
-                                            Rectangle {
-                                                implicitWidth: 72
-                                                Layout.fillHeight: true
-                                                radius: 12
-                                                color: colors.primary_container
+                                                    Rectangle {
+                                                        implicitWidth: 62
+                                                        Layout.fillHeight: true
+                                                        radius: 12
+                                                        color: colors.surface_container_high
 
-                                                Text {
-                                                    anchors.centerIn: parent
-                                                    text: "Connect"
-                                                    color: colors.on_primary_container
-                                                    font.family: "SF Pro Text"
-                                                    font.pixelSize: 12
-                                                }
+                                                        Text {
+                                                            anchors.centerIn: parent
+                                                            text: "Cancel"
+                                                            color: colors.on_surface_variant
+                                                            font.family: "SF Pro Text"
+                                                            font.pixelSize: 12
+                                                        }
 
-                                                MouseArea {
-                                                    anchors.fill: parent
-                                                    cursorShape: Qt.PointingHandCursor
-                                                    onClicked: wifiPopup.submitPassword()
+                                                        MouseArea {
+                                                            anchors.fill: parent
+                                                            cursorShape: Qt.PointingHandCursor
+                                                            onClicked: {
+                                                                wifiPopup.passwordNetwork = null;
+                                                                wifiPopup.passwordText = "";
+                                                            }
+                                                        }
+                                                    }
+
+                                                    Rectangle {
+                                                        implicitWidth: 72
+                                                        Layout.fillHeight: true
+                                                        radius: 12
+                                                        color: colors.primary_container
+
+                                                        Text {
+                                                            anchors.centerIn: parent
+                                                            text: "Connect"
+                                                            color: colors.on_primary_container
+                                                            font.family: "SF Pro Text"
+                                                            font.pixelSize: 12
+                                                        }
+
+                                                        MouseArea {
+                                                            anchors.fill: parent
+                                                            cursorShape: Qt.PointingHandCursor
+                                                            onClicked: wifiPopup.submitPassword()
+                                                        }
+                                                    }
                                                 }
                                             }
                                         }
                                     }
+
                                 }
                             }
                         }
