@@ -8,10 +8,12 @@ PopupWindow {
 
     property bool isOpen: false
     required property var batteryModule
-    property string cpuUsage: "—"
+    property real cpuLoad: -1
     property string cpuTemperature: "—"
-    property string gpuTemperature: "—"
-    property string memoryUsage: "—"
+    property real gpuTemperatureValue: -1
+    property string memoryValue: "—"
+    property string memoryDetail: "—"
+    property real memoryPercent: 0
     property string systemUptime: "—"
     property real previousCpuTotal: -1
     property real previousCpuIdle: -1
@@ -54,7 +56,7 @@ PopupWindow {
             if (previousCpuTotal >= 0 && total > previousCpuTotal) {
                 const totalDelta = total - previousCpuTotal;
                 const idleDelta = idle - previousCpuIdle;
-                cpuUsage = Math.round(100 * (totalDelta - idleDelta) / totalDelta) + "%";
+                cpuLoad = Math.max(0, Math.min(100, 100 * (totalDelta - idleDelta) / totalDelta));
             }
             previousCpuTotal = total;
             previousCpuIdle = idle;
@@ -64,14 +66,16 @@ PopupWindow {
         if (memory.length >= 2 && memory[0] > 0 && memory.every(Number.isFinite)) {
             const usedGiB = (memory[0] - memory[1]) / 1048576;
             const totalGiB = memory[0] / 1048576;
-            memoryUsage = usedGiB.toFixed(1) + " / " + totalGiB.toFixed(1) + " GiB ("
-                + Math.round(100 * usedGiB / totalGiB) + "%)";
+            memoryPercent = Math.max(0, Math.min(100, 100 * usedGiB / totalGiB));
+            memoryValue = usedGiB.toFixed(1);
+            memoryDetail = Math.round(memoryPercent) + "% used";
         }
 
         if (values.cpu_temp && Number.isFinite(Number(values.cpu_temp)))
             cpuTemperature = Math.round(Number(values.cpu_temp)) + "°C";
-        if (values.gpu_temp && Number.isFinite(Number(values.gpu_temp)))
-            gpuTemperature = Math.round(Number(values.gpu_temp)) + "°C";
+        if (values.gpu_temp && Number.isFinite(Number(values.gpu_temp))) {
+            gpuTemperatureValue = Number(values.gpu_temp);
+        }
         if (values.uptime && Number.isFinite(Number(values.uptime)))
             systemUptime = formatUptime(Number(values.uptime));
     }
@@ -117,8 +121,8 @@ PopupWindow {
     Rectangle {
         id: monitorCard
 
-        implicitWidth: 270
-        implicitHeight: monitorContent.implicitHeight + 32
+        implicitWidth: 286
+        implicitHeight: monitorContent.implicitHeight + 28
         radius: 18
         color: colors.surface_container
         border.color: colors.outline_variant
@@ -128,50 +132,142 @@ PopupWindow {
             id: monitorContent
 
             anchors.fill: parent
-            anchors.margins: 16
+            anchors.margins: 14
             spacing: 10
 
-            Text {
-                text: "SYSTEM MONITOR"
-                font.family: "SF Pro Text"
-                font.styleName: "Bold"
-                font.bold: true
-                font.pixelSize: 12
-                color: colors.primary
-                Layout.bottomMargin: 1
-            }
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 4
 
-            Repeater {
-                model: [
-                    { label: "GPU TEMP", value: batteryPopup.gpuTemperature },
-                    { label: "CPU USAGE", value: batteryPopup.cpuUsage },
-                    { label: "CPU TEMP", value: batteryPopup.cpuTemperature },
-                    { label: "MEMORY", value: batteryPopup.memoryUsage },
-                    { label: "UPTIME", value: batteryPopup.systemUptime }
-                ]
+                Repeater {
+                    model: [
+                        {
+                            label: "CPU",
+                            value: batteryPopup.cpuLoad < 0 ? "—" : Math.round(batteryPopup.cpuLoad) + "%",
+                            unit: "",
+                            detail: "TEMP " + batteryPopup.cpuTemperature,
+                            progress: batteryPopup.cpuLoad < 0 ? 0 : batteryPopup.cpuLoad / 100,
+                            gaugeColor: colors.primary
+                        },
+                        {
+                            label: "GPU",
+                            value: batteryPopup.gpuTemperatureValue < 0 ? "—" : Math.round(batteryPopup.gpuTemperatureValue) + "°",
+                            unit: "",
+                            detail: "TEMP",
+                            progress: batteryPopup.gpuTemperatureValue < 0 ? 0 : batteryPopup.gpuTemperatureValue / 100,
+                            gaugeColor: colors.tertiary
+                        },
+                        {
+                            label: "MEMORY",
+                            value: batteryPopup.memoryValue,
+                            unit: "GiB",
+                            detail: batteryPopup.memoryDetail,
+                            progress: batteryPopup.memoryPercent / 100,
+                            gaugeColor: colors.secondary
+                        }
+                    ]
 
-                delegate: RowLayout {
-                    required property var modelData
-                    Layout.fillWidth: true
-                    spacing: 12
-
-                    Text {
-                        text: modelData.label
-                        font.family: "SF Pro Text"
-                        font.styleName: "Medium"
-                        font.pixelSize: 12
-                        color: colors.on_surface_variant
+                    delegate: ColumnLayout {
+                        required property var modelData
                         Layout.fillWidth: true
-                    }
+                        spacing: 4
 
-                    Text {
-                        text: modelData.value
-                        font.family: "SF Pro Text"
-                        font.styleName: "Semibold"
-                        font.bold: true
-                        font.pixelSize: 13
-                        color: colors.on_surface
-                        horizontalAlignment: Text.AlignRight
+                        Item {
+                            Layout.alignment: Qt.AlignHCenter
+                            implicitWidth: 72
+                            implicitHeight: 72
+
+                            Canvas {
+                                id: gaugeCanvas
+
+                                property real progress: modelData.progress
+                                property color gaugeColor: modelData.gaugeColor
+
+                                anchors.fill: parent
+                                antialiasing: true
+
+                                onProgressChanged: requestPaint()
+                                onGaugeColorChanged: requestPaint()
+                                onWidthChanged: requestPaint()
+                                onHeightChanged: requestPaint()
+
+                                Behavior on progress {
+                                    NumberAnimation {
+                                        duration: 300
+                                        easing.type: Easing.OutCubic
+                                    }
+                                }
+
+                                onPaint: {
+                                    const context = getContext("2d");
+                                    const center = width / 2;
+                                    const radius = center - 4;
+                                    const startAngle = -Math.PI / 2;
+
+                                    context.reset();
+                                    context.lineWidth = 4;
+                                    context.lineCap = "round";
+                                    context.beginPath();
+                                    context.strokeStyle = colors.outline_variant.toString();
+                                    context.arc(center, center, radius, 0, Math.PI * 2, false);
+                                    context.stroke();
+
+                                    if (progress > 0) {
+                                        context.beginPath();
+                                        context.strokeStyle = gaugeColor.toString();
+                                        context.arc(center, center, radius, startAngle,
+                                                    startAngle + Math.PI * 2 * Math.min(1, progress), false);
+                                        context.stroke();
+                                    }
+                                }
+                            }
+
+                            Column {
+                                anchors.centerIn: parent
+                                spacing: -1
+
+                                Text {
+                                    anchors.horizontalCenter: parent.horizontalCenter
+                                    text: modelData.value
+                                    font.family: "SF Pro Text"
+                                    font.styleName: "Semibold"
+                                    font.bold: true
+                                    font.pixelSize: 15
+                                    color: colors.on_surface
+                                }
+
+                                Text {
+                                    anchors.horizontalCenter: parent.horizontalCenter
+                                    visible: modelData.unit.length > 0
+                                    text: modelData.unit
+                                    font.family: "SF Pro Text"
+                                    font.styleName: "Medium"
+                                    font.pixelSize: 9
+                                    color: colors.on_surface_variant
+                                }
+                            }
+                        }
+
+                        Text {
+                            Layout.fillWidth: true
+                            text: modelData.label
+                            horizontalAlignment: Text.AlignHCenter
+                            font.family: "SF Pro Text"
+                            font.styleName: "Semibold"
+                            font.bold: true
+                            font.pixelSize: 10
+                            color: colors.on_surface_variant
+                        }
+
+                        Text {
+                            Layout.fillWidth: true
+                            text: modelData.detail
+                            horizontalAlignment: Text.AlignHCenter
+                            font.family: "SF Pro Text"
+                            font.styleName: "Medium"
+                            font.pixelSize: 10
+                            color: colors.on_surface
+                        }
                     }
                 }
             }
@@ -182,19 +278,58 @@ PopupWindow {
                 color: colors.outline_variant
             }
 
-            Text {
+            RowLayout {
                 Layout.fillWidth: true
-                text: {
-                    if (batteryModule.isCharging)
-                        return "Battery " + batteryModule.batteryPercentage + "% · " + batteryModule.timeToFull + " until full";
-                    if (batteryModule.isFull)
-                        return "Battery " + batteryModule.batteryPercentage + "% · full";
-                    return "Battery " + batteryModule.batteryPercentage + "% · " + batteryModule.timeToEmpty + " remaining";
+                spacing: 8
+
+                Text {
+                    text: "UPTIME"
+                    font.family: "SF Pro Text"
+                    font.styleName: "Medium"
+                    font.pixelSize: 11
+                    color: colors.on_surface_variant
                 }
-                font.family: "SF Pro Text"
-                font.styleName: "Medium"
-                font.pixelSize: 12
-                color: colors.on_surface_variant
+
+                Text {
+                    Layout.fillWidth: true
+                    text: batteryPopup.systemUptime
+                    horizontalAlignment: Text.AlignRight
+                    font.family: "SF Pro Text"
+                    font.styleName: "Semibold"
+                    font.bold: true
+                    font.pixelSize: 12
+                    color: colors.on_surface
+                }
+            }
+
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 8
+
+                Text {
+                    text: "BATTERY"
+                    font.family: "SF Pro Text"
+                    font.styleName: "Medium"
+                    font.pixelSize: 11
+                    color: colors.on_surface_variant
+                }
+
+                Text {
+                    Layout.fillWidth: true
+                    text: {
+                        if (batteryModule.isCharging)
+                            return batteryModule.batteryPercentage + "% · " + batteryModule.timeToFull + " until full";
+                        if (batteryModule.isFull)
+                            return batteryModule.batteryPercentage + "% · full";
+                        return batteryModule.batteryPercentage + "% · " + batteryModule.timeToEmpty + " remaining";
+                    }
+                    horizontalAlignment: Text.AlignRight
+                    font.family: "SF Pro Text"
+                    font.styleName: "Semibold"
+                    font.bold: true
+                    font.pixelSize: 12
+                    color: colors.on_surface
+                }
             }
         }
     }
