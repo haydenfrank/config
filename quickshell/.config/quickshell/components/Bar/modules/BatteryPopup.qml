@@ -262,7 +262,10 @@ PopupWindow {
                             }
 
                             ColumnLayout {
-                                Layout.fillWidth: true
+                                Layout.preferredWidth: 100
+                                Layout.minimumWidth: 100
+                                Layout.maximumWidth: 100
+                                Layout.alignment: Qt.AlignVCenter
                                 spacing: 0
 
                                 Text {

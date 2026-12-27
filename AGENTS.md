@@ -148,7 +148,8 @@ when a key is released rather than pressed.
   colors through `shell.qml`.
 - The battery hover popup in `components/Bar/modules/BatteryPopup.qml` displays
   three circular Shapes gauges: GPU temperature/usage, CPU temperature/usage,
-  and memory used/storage capacity. Keep gauge columns fixed-width and the
+  and memory used/storage capacity. Keep gauge and side-readout columns
+  fixed-width, center side readings in the gaps between gauges, and keep the
   repeater model static so changing readings do not shift or flash them; use
   title-case labels. Show CPU temperature, memory percentage, uptime, and battery
   as values below the divider. Read CPU and memory counters from procfs; use
