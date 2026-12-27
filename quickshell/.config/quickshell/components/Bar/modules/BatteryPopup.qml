@@ -230,10 +230,10 @@ PopupWindow {
                                     anchors.horizontalCenter: parent.horizontalCenter
                                     text: modelData.value
                                     font.family: "SF Pro Text"
-                                    font.styleName: "Semibold"
+                                    font.styleName: "Medium"
                                     font.bold: true
-                                    font.pixelSize: 15
-                                    color: colors.on_surface
+                                    font.pixelSize: 16
+                                    color: colors.on_surface_variant
                                 }
 
                                 Text {
@@ -242,7 +242,8 @@ PopupWindow {
                                     text: modelData.unit
                                     font.family: "SF Pro Text"
                                     font.styleName: "Medium"
-                                    font.pixelSize: 9
+                                    font.bold: true
+                                    font.pixelSize: 16
                                     color: colors.on_surface_variant
                                 }
                             }
@@ -253,9 +254,9 @@ PopupWindow {
                             text: modelData.label
                             horizontalAlignment: Text.AlignHCenter
                             font.family: "SF Pro Text"
-                            font.styleName: "Semibold"
+                            font.styleName: "Medium"
                             font.bold: true
-                            font.pixelSize: 10
+                            font.pixelSize: 16
                             color: colors.on_surface_variant
                         }
 
@@ -265,8 +266,9 @@ PopupWindow {
                             horizontalAlignment: Text.AlignHCenter
                             font.family: "SF Pro Text"
                             font.styleName: "Medium"
-                            font.pixelSize: 10
-                            color: colors.on_surface
+                            font.bold: true
+                            font.pixelSize: 16
+                            color: colors.on_surface_variant
                         }
                     }
                 }
@@ -286,7 +288,8 @@ PopupWindow {
                     text: "UPTIME"
                     font.family: "SF Pro Text"
                     font.styleName: "Medium"
-                    font.pixelSize: 11
+                    font.bold: true
+                    font.pixelSize: 16
                     color: colors.on_surface_variant
                 }
 
@@ -295,10 +298,10 @@ PopupWindow {
                     text: batteryPopup.systemUptime
                     horizontalAlignment: Text.AlignRight
                     font.family: "SF Pro Text"
-                    font.styleName: "Semibold"
+                    font.styleName: "Medium"
                     font.bold: true
-                    font.pixelSize: 12
-                    color: colors.on_surface
+                    font.pixelSize: 16
+                    color: colors.on_surface_variant
                 }
             }
 
@@ -310,7 +313,8 @@ PopupWindow {
                     text: "BATTERY"
                     font.family: "SF Pro Text"
                     font.styleName: "Medium"
-                    font.pixelSize: 11
+                    font.bold: true
+                    font.pixelSize: 16
                     color: colors.on_surface_variant
                 }
 
@@ -325,10 +329,10 @@ PopupWindow {
                     }
                     horizontalAlignment: Text.AlignRight
                     font.family: "SF Pro Text"
-                    font.styleName: "Semibold"
+                    font.styleName: "Medium"
                     font.bold: true
-                    font.pixelSize: 12
-                    color: colors.on_surface
+                    font.pixelSize: 16
+                    color: colors.on_surface_variant
                 }
             }
         }

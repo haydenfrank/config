@@ -148,7 +148,8 @@ when a key is released rather than pressed.
   Canvas gauges. Read CPU and memory counters from procfs; use `sensors` and
   `nvidia-smi` opportunistically for temperatures, showing an unavailable marker
   when no reading is available. Style gauges with the shell's color roles and
-  SF Pro Text.
+  match other bar dropdown text: bold Medium SF Pro Text at 16 px in
+  `colors.on_surface_variant`.
 
 ## Stack
 
