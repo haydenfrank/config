@@ -132,7 +132,10 @@ when a key is released rather than pressed.
   offset. Give only that overlay exclusive keyboard focus while open; Enter
   selects and Escape dismisses. Copy selected wallpapers to
   `~/Pictures/Wallpapers/active_wallpaper` before running Matugen against that
-  path, matching the Hyprland wallpaper selector.
+  path, matching the Hyprland wallpaper selector. Launch Matugen with
+  `Quickshell.execDetached()` rather than wrapping it in `setsid -f` from a
+  tracked `Process`; this keeps detached hook execution independent of process
+  stdio and shell lifecycle.
 - Locking should display the screen immediately; keep the opacity animation only
   for transitioning after the wallpaper is ready and fading out after
   successful authentication.

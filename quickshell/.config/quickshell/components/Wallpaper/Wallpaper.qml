@@ -48,10 +48,6 @@ Item {
     }
 
     Process {
-        id: matugenProcess
-    }
-
-    Process {
         id: copyWallpaperProcess
 
         onExited: function (exitCode) {
@@ -61,12 +57,11 @@ Item {
                 return;
             }
 
-            matugenProcess.command = [
-                "setsid", "-f", "matugen", "image",
+            Quickshell.execDetached([
+                "matugen", "image",
                 wallpaperWindow.activeWallpaperPath,
                 "--source-color-index", "0"
-            ];
-            matugenProcess.running = true;
+            ]);
         }
     }
 
