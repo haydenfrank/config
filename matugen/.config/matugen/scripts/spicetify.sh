@@ -1,69 +1,54 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-spotify_running() {
-	pgrep -x spotify >/dev/null
-}
-
-if ! spotify_running; then
-	spicetify apply
-	exit 0
+if ! pgrep -x spotify >/dev/null; then
+	exec spicetify apply
 fi
 
-color_file=$(spicetify path -s color)
+spicetify refresh --no-restart
 
-coproc SPICETIFY_WATCH { exec spicetify watch -s; }
-watcher_pid=$SPICETIFY_WATCH_PID
-watcher_reaped=false
-
-cleanup() {
-	if kill -0 "$watcher_pid" 2>/dev/null; then
-		kill "$watcher_pid"
-	fi
-
-	if [[ "$watcher_reaped" == false ]]; then
-		local watcher_status=0
-		wait "$watcher_pid" || watcher_status=$?
-		if (( watcher_status != 0 && watcher_status != 143 )); then
-			return "$watcher_status"
-		fi
-		watcher_reaped=true
-	fi
+node --input-type=module <<'NODE'
+const targetsResponse = await fetch("http://127.0.0.1:9222/json/list");
+if (!targetsResponse.ok) {
+  throw new Error(`Spotify DevTools returned HTTP ${targetsResponse.status}`);
 }
-trap cleanup EXIT
 
-sleep 1
-touch "$color_file"
+const targets = await targetsResponse.json();
+const spotifyPage = targets.find(({ type, url }) =>
+  type === "page" && url.startsWith("https://xpui.app.spotify.com/")
+);
+if (!spotifyPage) {
+  throw new Error("Spotify UI page not found on DevTools port 9222");
+}
 
-deadline=$((SECONDS + 35))
-while (( SECONDS < deadline )); do
-	if ! spotify_running; then
-		cleanup
-		trap - EXIT
-		spicetify apply
-		exit 0
-	fi
+const socket = new WebSocket(spotifyPage.webSocketDebuggerUrl);
+try {
+  await new Promise((resolve, reject) => {
+    const timeout = setTimeout(() => reject(new Error("Spotify DevTools connection timed out")), 5000);
+    socket.addEventListener("open", resolve, { once: true });
+    socket.addEventListener("error", () => reject(new Error("Could not connect to Spotify DevTools")), { once: true });
+    socket.addEventListener("open", () => clearTimeout(timeout), { once: true });
+  });
 
-	if ! kill -0 "$watcher_pid" 2>/dev/null; then
-		watcher_status=0
-		wait "$watcher_pid" || watcher_status=$?
-		watcher_reaped=true
-		if (( watcher_status != 0 )); then
-			exit "$watcher_status"
-		fi
-		printf 'Spicetify watcher exited before reloading Spotify\n' >&2
-		exit 1
-	fi
+  await new Promise((resolve, reject) => {
+    const timeout = setTimeout(() => reject(new Error("Spotify did not acknowledge the reload")), 5000);
+    socket.addEventListener("message", event => {
+      const message = JSON.parse(event.data);
+      if (message.id !== 1) return;
 
-	if IFS= read -r -t 1 line <&"${SPICETIFY_WATCH[0]}"; then
-		printf '%s\n' "$line"
-		if [[ "$line" == *"Reloaded Spotify"* ]]; then
-			cleanup
-			trap - EXIT
-			exit 0
-		fi
-	fi
-done
+      clearTimeout(timeout);
+      if (message.error) reject(new Error(JSON.stringify(message.error)));
+      else resolve();
+    });
+    socket.send(JSON.stringify({
+      id: 1,
+      method: "Page.reload",
+      params: { ignoreCache: true }
+    }));
+  });
+} finally {
+  if (socket.readyState === WebSocket.OPEN) socket.close();
+}
 
-printf 'Timed out waiting for Spicetify to reload Spotify\n' >&2
-exit 1
+console.log("Reloaded Spotify with the updated Spicetify theme.");
+NODE
