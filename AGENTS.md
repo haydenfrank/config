@@ -157,6 +157,9 @@ when a key is released rather than pressed.
   unavailable marker when a temperature or GPU usage reading is unavailable.
   Style gauges with shell color roles and match other bar dropdown text: bold
   Medium SF Pro Text at 16 px in `colors.on_surface_variant`.
+- The corner mascot lives in `components/CornerMinion/CornerMinion.qml` and is
+  mounted by `shell.qml`; it follows the focused monitor, stays on the lower-right
+  overlay layer, and exposes `qs ipc call minion toggle` and `minion fire`.
 
 ## Stack
 

@@ -6,6 +6,7 @@ import QtQml
 import QtQuick
 import qs.components.Bar
 import qs.components.Bar.modules
+import qs.components.CornerMinion
 import qs.components.Lock
 import qs.components.Wallpaper
 
@@ -65,6 +66,7 @@ ShellRoot {
     Scope {
         Bar {}
         Notifications {}
+        CornerMinion {}
     }
 
     FileView {
