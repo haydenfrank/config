@@ -143,6 +143,10 @@ when a key is released rather than pressed.
 - `components/Lock/Lockscreen.qml` instantiates `qs.config.Colors` directly for
   lockscreen colors; keep color-role bindings there instead of passing individual
   colors through `shell.qml`.
+- The battery hover popup in `components/Bar/modules/BatteryPopup.qml` displays
+  live CPU load, CPU/GPU temperatures, memory usage, and uptime. Read CPU and
+  memory counters from procfs; use `sensors` and `nvidia-smi` opportunistically
+  for temperatures, showing an unavailable marker when no reading is available.
 
 ## Stack
 
