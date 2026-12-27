@@ -1,7 +1,10 @@
+pragma ComponentBehavior: Bound
+
 import Quickshell
 import Quickshell.Io
 import QtQuick
 import QtQuick.Layouts
+import QtQuick.Shapes
 
 PopupWindow {
     id: batteryPopup
@@ -12,7 +15,6 @@ PopupWindow {
     property string cpuTemperature: "—"
     property real gpuTemperatureValue: -1
     property string memoryValue: "—"
-    property string memoryDetail: "—"
     property real memoryPercent: 0
     property string systemUptime: "—"
     property real previousCpuTotal: -1
@@ -68,7 +70,6 @@ PopupWindow {
             const totalGiB = memory[0] / 1048576;
             memoryPercent = Math.max(0, Math.min(100, 100 * usedGiB / totalGiB));
             memoryValue = usedGiB.toFixed(1);
-            memoryDetail = Math.round(memoryPercent) + "% used";
         }
 
         if (values.cpu_temp && Number.isFinite(Number(values.cpu_temp)))
@@ -140,35 +141,27 @@ PopupWindow {
                 spacing: 4
 
                 Repeater {
-                    model: [
-                        {
-                            label: "Cpu Usage",
-                            value: batteryPopup.cpuLoad < 0 ? "—" : Math.round(batteryPopup.cpuLoad) + "%",
-                            unit: "",
-                            detail: "Temp " + batteryPopup.cpuTemperature,
-                            progress: batteryPopup.cpuLoad < 0 ? 0 : batteryPopup.cpuLoad / 100,
-                            gaugeColor: colors.primary
-                        },
-                        {
-                            label: "Gpu Temp",
-                            value: batteryPopup.gpuTemperatureValue < 0 ? "—" : Math.round(batteryPopup.gpuTemperatureValue) + "°",
-                            unit: "",
-                            detail: "",
-                            progress: batteryPopup.gpuTemperatureValue < 0 ? 0 : batteryPopup.gpuTemperatureValue / 100,
-                            gaugeColor: colors.tertiary
-                        },
-                        {
-                            label: "Memory",
-                            value: batteryPopup.memoryValue,
-                            unit: "GiB",
-                            detail: batteryPopup.memoryDetail,
-                            progress: batteryPopup.memoryPercent / 100,
-                            gaugeColor: colors.secondary
-                        }
-                    ]
+                    model: [0, 1, 2]
 
                     delegate: ColumnLayout {
-                        required property var modelData
+                        id: gaugeDelegate
+
+                        required property int modelData
+                        readonly property string gaugeLabel: modelData === 0 ? "Cpu Usage"
+                            : modelData === 1 ? "Gpu Temp" : "Memory"
+                        readonly property string gaugeValue: modelData === 0
+                            ? batteryPopup.cpuLoad < 0 ? "—" : Math.round(batteryPopup.cpuLoad) + "%"
+                            : modelData === 1
+                                ? batteryPopup.gpuTemperatureValue < 0 ? "—" : Math.round(batteryPopup.gpuTemperatureValue) + "°"
+                                : batteryPopup.memoryValue
+                        readonly property string gaugeUnit: modelData === 2 ? "GiB" : ""
+                        readonly property real gaugeProgress: modelData === 0
+                            ? batteryPopup.cpuLoad < 0 ? 0 : batteryPopup.cpuLoad / 100
+                            : modelData === 1
+                                ? batteryPopup.gpuTemperatureValue < 0 ? 0 : batteryPopup.gpuTemperatureValue / 100
+                                : batteryPopup.memoryPercent / 100
+                        readonly property color gaugeColor: modelData === 0 ? colors.primary
+                            : modelData === 1 ? colors.tertiary : colors.secondary
                         Layout.preferredWidth: 108
                         Layout.minimumWidth: 108
                         Layout.maximumWidth: 108
@@ -179,40 +172,38 @@ PopupWindow {
                             implicitWidth: 72
                             implicitHeight: 72
 
-                            Canvas {
-                                id: gaugeCanvas
-
-                                property real progress: modelData.progress
-                                property color gaugeColor: modelData.gaugeColor
-
+                            Shape {
                                 anchors.fill: parent
-                                antialiasing: true
 
-                                onProgressChanged: requestPaint()
-                                onGaugeColorChanged: requestPaint()
-                                onWidthChanged: requestPaint()
-                                onHeightChanged: requestPaint()
+                                ShapePath {
+                                    strokeColor: colors.outline_variant
+                                    strokeWidth: 4
+                                    capStyle: ShapePath.RoundCap
+                                    fillColor: "transparent"
 
-                                onPaint: {
-                                    const context = getContext("2d");
-                                    const center = width / 2;
-                                    const radius = center - 4;
-                                    const startAngle = -Math.PI / 2;
+                                    PathAngleArc {
+                                        centerX: 36
+                                        centerY: 36
+                                        radiusX: 32
+                                        radiusY: 32
+                                        startAngle: -90
+                                        sweepAngle: 360
+                                    }
+                                }
 
-                                    context.reset();
-                                    context.lineWidth = 4;
-                                    context.lineCap = "round";
-                                    context.beginPath();
-                                    context.strokeStyle = colors.outline_variant.toString();
-                                    context.arc(center, center, radius, 0, Math.PI * 2, false);
-                                    context.stroke();
+                                ShapePath {
+                                    strokeColor: gaugeDelegate.gaugeColor
+                                    strokeWidth: 4
+                                    capStyle: ShapePath.RoundCap
+                                    fillColor: "transparent"
 
-                                    if (progress > 0) {
-                                        context.beginPath();
-                                        context.strokeStyle = gaugeColor.toString();
-                                        context.arc(center, center, radius, startAngle,
-                                                    startAngle + Math.PI * 2 * Math.min(1, progress), false);
-                                        context.stroke();
+                                    PathAngleArc {
+                                        centerX: 36
+                                        centerY: 36
+                                        radiusX: 32
+                                        radiusY: 32
+                                        startAngle: -90
+                                        sweepAngle: 360 * Math.max(0, Math.min(1, gaugeDelegate.gaugeProgress))
                                     }
                                 }
                             }
@@ -223,7 +214,7 @@ PopupWindow {
 
                                 Text {
                                     anchors.horizontalCenter: parent.horizontalCenter
-                                    text: modelData.value
+                                    text: gaugeDelegate.gaugeValue
                                     font.family: "SF Pro Text"
                                     font.styleName: "Medium"
                                     font.bold: true
@@ -233,8 +224,8 @@ PopupWindow {
 
                                 Text {
                                     anchors.horizontalCenter: parent.horizontalCenter
-                                    visible: modelData.unit.length > 0
-                                    text: modelData.unit
+                                    visible: gaugeDelegate.gaugeUnit.length > 0
+                                    text: gaugeDelegate.gaugeUnit
                                     font.family: "SF Pro Text"
                                     font.styleName: "Medium"
                                     font.bold: true
@@ -246,7 +237,7 @@ PopupWindow {
 
                         Text {
                             Layout.fillWidth: true
-                            text: modelData.label
+                            text: gaugeDelegate.gaugeLabel
                             wrapMode: Text.NoWrap
                             horizontalAlignment: Text.AlignHCenter
                             font.family: "SF Pro Text"
@@ -256,18 +247,6 @@ PopupWindow {
                             color: colors.on_surface_variant
                         }
 
-                        Text {
-                            Layout.fillWidth: true
-                            Layout.preferredHeight: 20
-                            text: modelData.detail
-                            wrapMode: Text.NoWrap
-                            horizontalAlignment: Text.AlignHCenter
-                            font.family: "SF Pro Text"
-                            font.styleName: "Medium"
-                            font.bold: true
-                            font.pixelSize: 16
-                            color: colors.on_surface_variant
-                        }
                     }
                 }
             }
@@ -276,6 +255,56 @@ PopupWindow {
                 Layout.fillWidth: true
                 implicitHeight: 1
                 color: colors.outline_variant
+            }
+
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 8
+
+                Text {
+                    text: "Cpu Temp"
+                    font.family: "SF Pro Text"
+                    font.styleName: "Medium"
+                    font.bold: true
+                    font.pixelSize: 16
+                    color: colors.on_surface_variant
+                }
+
+                Text {
+                    Layout.fillWidth: true
+                    text: batteryPopup.cpuTemperature
+                    horizontalAlignment: Text.AlignRight
+                    font.family: "SF Pro Text"
+                    font.styleName: "Medium"
+                    font.bold: true
+                    font.pixelSize: 16
+                    color: colors.on_surface_variant
+                }
+            }
+
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 8
+
+                Text {
+                    text: "Mem Percent"
+                    font.family: "SF Pro Text"
+                    font.styleName: "Medium"
+                    font.bold: true
+                    font.pixelSize: 16
+                    color: colors.on_surface_variant
+                }
+
+                Text {
+                    Layout.fillWidth: true
+                    text: Math.round(batteryPopup.memoryPercent) + "%"
+                    horizontalAlignment: Text.AlignRight
+                    font.family: "SF Pro Text"
+                    font.styleName: "Medium"
+                    font.bold: true
+                    font.pixelSize: 16
+                    color: colors.on_surface_variant
+                }
             }
 
             RowLayout {
