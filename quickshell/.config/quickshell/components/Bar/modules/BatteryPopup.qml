@@ -14,7 +14,9 @@ PopupWindow {
     property real cpuLoad: -1
     property string cpuTemperature: "—"
     property real gpuTemperatureValue: -1
+    property real gpuUsagePercent: -1
     property string memoryValue: "—"
+    property string storageCapacity: "—"
     property real memoryPercent: 0
     property string systemUptime: "—"
     property real previousCpuTotal: -1
@@ -74,9 +76,12 @@ PopupWindow {
 
         if (values.cpu_temp && Number.isFinite(Number(values.cpu_temp)))
             cpuTemperature = Math.round(Number(values.cpu_temp)) + "°C";
-        if (values.gpu_temp && Number.isFinite(Number(values.gpu_temp))) {
+        if (values.gpu_temp && Number.isFinite(Number(values.gpu_temp)))
             gpuTemperatureValue = Number(values.gpu_temp);
-        }
+        if (values.gpu_usage && Number.isFinite(Number(values.gpu_usage)))
+            gpuUsagePercent = Number(values.gpu_usage);
+        if (values.storage && Number.isFinite(Number(values.storage)))
+            storageCapacity = Math.round(Number(values.storage)) + " GiB";
         if (values.uptime && Number.isFinite(Number(values.uptime)))
             systemUptime = formatUptime(Number(values.uptime));
     }
@@ -103,9 +108,12 @@ PopupWindow {
             + "memory=$(awk '/MemTotal:/ { total=$2 } /MemAvailable:/ { available=$2 } END { print total, available }' /proc/meminfo); "
             + "uptime=$(awk '{ print int($1) }' /proc/uptime); "
             + "cpu_temp=$(sensors 2>/dev/null | awk '/Package id 0:/ { value=$4; found=1; print value; exit } /^Tctl:/ { tctl=$2 } /^CPU:/ { cpu=$2 } END { if (!found) if (tctl != \"\") print tctl; else if (cpu != \"\") print cpu }' | sed 's/[^0-9.]//g'); "
-            + "gpu_temp=$(nvidia-smi --query-gpu=temperature.gpu --format=csv,noheader,nounits 2>/dev/null | head -n 1); "
+            + "gpu_data=$(nvidia-smi --query-gpu=temperature.gpu,utilization.gpu --format=csv,noheader,nounits 2>/dev/null | head -n 1); "
+            + "gpu_temp=$(printf '%s' \"$gpu_data\" | cut -d, -f1 | tr -d ' '); "
+            + "gpu_usage=$(printf '%s' \"$gpu_data\" | cut -d, -f2 | tr -d ' '); "
             + "if [ -z \"$gpu_temp\" ]; then gpu_temp=$(sensors 2>/dev/null | awk '/^Video:/ { print $2; exit }' | sed 's/[^0-9.]//g'); fi; "
-            + "printf 'cpu=%s\\nmemory=%s\\nuptime=%s\\ncpu_temp=%s\\ngpu_temp=%s\\n' \"$cpu\" \"$memory\" \"$uptime\" \"$cpu_temp\" \"$gpu_temp\""]
+            + "storage=$(df -B1G --output=size \"$HOME\" 2>/dev/null | tail -n 1 | tr -dc '0-9'); "
+            + "printf 'cpu=%s\\nmemory=%s\\nuptime=%s\\ncpu_temp=%s\\ngpu_temp=%s\\ngpu_usage=%s\\nstorage=%s\\n' \"$cpu\" \"$memory\" \"$uptime\" \"$cpu_temp\" \"$gpu_temp\" \"$gpu_usage\" \"$storage\""]
 
         stdout: StdioCollector {
             onStreamFinished: batteryPopup.updateMonitor(text)
@@ -122,7 +130,7 @@ PopupWindow {
     Rectangle {
         id: monitorCard
 
-        implicitWidth: 360
+        implicitWidth: 690
         implicitHeight: monitorContent.implicitHeight + 28
         radius: 18
         color: colors.surface_container
@@ -147,104 +155,138 @@ PopupWindow {
                         id: gaugeDelegate
 
                         required property int modelData
-                        readonly property string gaugeLabel: modelData === 0 ? "Cpu Usage"
-                            : modelData === 1 ? "Gpu Temp" : "Memory"
+                        readonly property string gaugeLabel: modelData === 0 ? "Gpu Temp"
+                            : modelData === 1 ? "Cpu Temp" : "Memory"
                         readonly property string gaugeValue: modelData === 0
-                            ? batteryPopup.cpuLoad < 0 ? "—" : Math.round(batteryPopup.cpuLoad) + "%"
-                            : modelData === 1
-                                ? batteryPopup.gpuTemperatureValue < 0 ? "—" : Math.round(batteryPopup.gpuTemperatureValue) + "°"
-                                : batteryPopup.memoryValue
+                            ? batteryPopup.gpuTemperatureValue < 0 ? "—" : Math.round(batteryPopup.gpuTemperatureValue) + "°C"
+                            : modelData === 1 ? batteryPopup.cpuTemperature : batteryPopup.memoryValue
                         readonly property string gaugeUnit: modelData === 2 ? "GiB" : ""
                         readonly property real gaugeProgress: modelData === 0
-                            ? batteryPopup.cpuLoad < 0 ? 0 : batteryPopup.cpuLoad / 100
+                            ? batteryPopup.gpuTemperatureValue < 0 ? 0 : batteryPopup.gpuTemperatureValue / 100
                             : modelData === 1
-                                ? batteryPopup.gpuTemperatureValue < 0 ? 0 : batteryPopup.gpuTemperatureValue / 100
+                                ? batteryPopup.cpuTemperature === "—" ? 0 : Number(batteryPopup.cpuTemperature.replace("°C", "")) / 100
                                 : batteryPopup.memoryPercent / 100
                         readonly property color gaugeColor: modelData === 0 ? colors.primary
                             : modelData === 1 ? colors.tertiary : colors.secondary
-                        Layout.preferredWidth: 108
-                        Layout.minimumWidth: 108
-                        Layout.maximumWidth: 108
+                        readonly property string secondaryValue: modelData === 0
+                            ? batteryPopup.gpuUsagePercent < 0 ? "—" : Math.round(batteryPopup.gpuUsagePercent) + "%"
+                            : modelData === 1
+                                ? batteryPopup.cpuLoad < 0 ? "—" : Math.round(batteryPopup.cpuLoad) + "%"
+                                : batteryPopup.storageCapacity
+                        readonly property string secondaryLabel: modelData === 2 ? "Storage" : "Usage"
+                        Layout.preferredWidth: 218
+                        Layout.minimumWidth: 218
+                        Layout.maximumWidth: 218
                         spacing: 4
 
-                        Item {
-                            Layout.alignment: Qt.AlignHCenter
-                            implicitWidth: 72
-                            implicitHeight: 72
-
-                            Shape {
-                                anchors.fill: parent
-
-                                ShapePath {
-                                    strokeColor: colors.outline_variant
-                                    strokeWidth: 4
-                                    capStyle: ShapePath.RoundCap
-                                    fillColor: "transparent"
-
-                                    PathAngleArc {
-                                        centerX: 36
-                                        centerY: 36
-                                        radiusX: 32
-                                        radiusY: 32
-                                        startAngle: -90
-                                        sweepAngle: 360
-                                    }
-                                }
-
-                                ShapePath {
-                                    strokeColor: gaugeDelegate.gaugeColor
-                                    strokeWidth: 4
-                                    capStyle: ShapePath.RoundCap
-                                    fillColor: "transparent"
-
-                                    PathAngleArc {
-                                        centerX: 36
-                                        centerY: 36
-                                        radiusX: 32
-                                        radiusY: 32
-                                        startAngle: -90
-                                        sweepAngle: 360 * Math.max(0, Math.min(1, gaugeDelegate.gaugeProgress))
-                                    }
-                                }
-                            }
-
-                            Column {
-                                anchors.centerIn: parent
-                                spacing: -1
-
-                                Text {
-                                    anchors.horizontalCenter: parent.horizontalCenter
-                                    text: gaugeDelegate.gaugeValue
-                                    font.family: "SF Pro Text"
-                                    font.styleName: "Medium"
-                                    font.bold: true
-                                    font.pixelSize: 16
-                                    color: colors.on_surface_variant
-                                }
-
-                                Text {
-                                    anchors.horizontalCenter: parent.horizontalCenter
-                                    visible: gaugeDelegate.gaugeUnit.length > 0
-                                    text: gaugeDelegate.gaugeUnit
-                                    font.family: "SF Pro Text"
-                                    font.styleName: "Medium"
-                                    font.bold: true
-                                    font.pixelSize: 16
-                                    color: colors.on_surface_variant
-                                }
-                            }
-                        }
-
-                        Text {
+                        RowLayout {
                             Layout.fillWidth: true
-                            text: gaugeDelegate.gaugeLabel
-                            wrapMode: Text.NoWrap
-                            horizontalAlignment: Text.AlignHCenter
-                            font.family: "SF Pro Text"
-                            font.styleName: "Medium"
-                            font.bold: true
-                            font.pixelSize: 16
-                            color: colors.on_surface_variant
+                            spacing: 6
+
+                            Item {
+                                Layout.alignment: Qt.AlignVCenter
+                                implicitWidth: 112
+                                implicitHeight: 112
+
+                                Shape {
+                                    anchors.fill: parent
+
+                                    ShapePath {
+                                        strokeColor: colors.outline_variant
+                                        strokeWidth: 4
+                                        capStyle: ShapePath.RoundCap
+                                        fillColor: "transparent"
+
+                                        PathAngleArc {
+                                            centerX: 56
+                                            centerY: 56
+                                            radiusX: 52
+                                            radiusY: 52
+                                            startAngle: -90
+                                            sweepAngle: 360
+                                        }
+                                    }
+
+                                    ShapePath {
+                                        strokeColor: gaugeDelegate.gaugeColor
+                                        strokeWidth: 4
+                                        capStyle: ShapePath.RoundCap
+                                        fillColor: "transparent"
+
+                                        PathAngleArc {
+                                            centerX: 56
+                                            centerY: 56
+                                            radiusX: 52
+                                            radiusY: 52
+                                            startAngle: -90
+                                            sweepAngle: 360 * Math.max(0, Math.min(1, gaugeDelegate.gaugeProgress))
+                                        }
+                                    }
+                                }
+
+                                Column {
+                                    anchors.centerIn: parent
+                                    spacing: -1
+
+                                    Text {
+                                        anchors.horizontalCenter: parent.horizontalCenter
+                                        text: gaugeDelegate.gaugeValue
+                                        font.family: "SF Pro Text"
+                                        font.styleName: "Medium"
+                                        font.bold: true
+                                        font.pixelSize: 16
+                                        color: colors.on_surface_variant
+                                    }
+
+                                    Text {
+                                        anchors.horizontalCenter: parent.horizontalCenter
+                                        visible: gaugeDelegate.gaugeUnit.length > 0
+                                        text: gaugeDelegate.gaugeUnit
+                                        font.family: "SF Pro Text"
+                                        font.styleName: "Medium"
+                                        font.bold: true
+                                        font.pixelSize: 16
+                                        color: colors.on_surface_variant
+                                    }
+
+                                    Text {
+                                        anchors.horizontalCenter: parent.horizontalCenter
+                                        text: gaugeDelegate.gaugeLabel
+                                        font.family: "SF Pro Text"
+                                        font.styleName: "Medium"
+                                        font.bold: true
+                                        font.pixelSize: 16
+                                        color: colors.on_surface_variant
+                                    }
+                                }
+                            }
+
+                            ColumnLayout {
+                                Layout.fillWidth: true
+                                spacing: 0
+
+                                Text {
+                                    Layout.fillWidth: true
+                                    text: gaugeDelegate.secondaryValue
+                                    horizontalAlignment: Text.AlignHCenter
+                                    font.family: "SF Pro Text"
+                                    font.styleName: "Medium"
+                                    font.bold: true
+                                    font.pixelSize: 16
+                                    color: colors.on_surface_variant
+                                }
+
+                                Text {
+                                    Layout.fillWidth: true
+                                    text: gaugeDelegate.secondaryLabel
+                                    horizontalAlignment: Text.AlignHCenter
+                                    font.family: "SF Pro Text"
+                                    font.styleName: "Medium"
+                                    font.bold: true
+                                    font.pixelSize: 16
+                                    color: colors.on_surface_variant
+                                }
+                            }
                         }
 
                     }
