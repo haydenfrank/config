@@ -179,97 +179,92 @@ PopupWindow {
                         Layout.maximumWidth: 218
                         spacing: 4
 
-                        RowLayout {
-                            Layout.fillWidth: true
-                            spacing: 6
+                        Item {
+                            Layout.alignment: Qt.AlignHCenter
+                            implicitWidth: 160
+                            implicitHeight: 160
 
-                            Item {
-                                Layout.alignment: Qt.AlignVCenter
-                                implicitWidth: 112
-                                implicitHeight: 112
+                            Shape {
+                                anchors.fill: parent
 
-                                Shape {
-                                    anchors.fill: parent
+                                ShapePath {
+                                    strokeColor: colors.outline_variant
+                                    strokeWidth: 4
+                                    capStyle: ShapePath.RoundCap
+                                    fillColor: "transparent"
 
-                                    ShapePath {
-                                        strokeColor: colors.outline_variant
-                                        strokeWidth: 4
-                                        capStyle: ShapePath.RoundCap
-                                        fillColor: "transparent"
-
-                                        PathAngleArc {
-                                            centerX: 56
-                                            centerY: 56
-                                            radiusX: 52
-                                            radiusY: 52
-                                            startAngle: -90
-                                            sweepAngle: 360
-                                        }
-                                    }
-
-                                    ShapePath {
-                                        strokeColor: gaugeDelegate.gaugeColor
-                                        strokeWidth: 4
-                                        capStyle: ShapePath.RoundCap
-                                        fillColor: "transparent"
-
-                                        PathAngleArc {
-                                            centerX: 56
-                                            centerY: 56
-                                            radiusX: 52
-                                            radiusY: 52
-                                            startAngle: -90
-                                            sweepAngle: 360 * Math.max(0, Math.min(1, gaugeDelegate.gaugeProgress))
-                                        }
+                                    PathAngleArc {
+                                        centerX: 80
+                                        centerY: 80
+                                        radiusX: 74
+                                        radiusY: 74
+                                        startAngle: 40
+                                        sweepAngle: 280
                                     }
                                 }
 
-                                Column {
-                                    anchors.centerIn: parent
-                                    spacing: -1
+                                ShapePath {
+                                    strokeColor: gaugeDelegate.gaugeColor
+                                    strokeWidth: 4
+                                    capStyle: ShapePath.RoundCap
+                                    fillColor: "transparent"
 
-                                    Text {
-                                        anchors.horizontalCenter: parent.horizontalCenter
-                                        text: gaugeDelegate.gaugeValue
-                                        font.family: "SF Pro Text"
-                                        font.styleName: "Medium"
-                                        font.bold: true
-                                        font.pixelSize: 16
-                                        color: colors.on_surface_variant
-                                    }
-
-                                    Text {
-                                        anchors.horizontalCenter: parent.horizontalCenter
-                                        visible: gaugeDelegate.gaugeUnit.length > 0
-                                        text: gaugeDelegate.gaugeUnit
-                                        font.family: "SF Pro Text"
-                                        font.styleName: "Medium"
-                                        font.bold: true
-                                        font.pixelSize: 16
-                                        color: colors.on_surface_variant
-                                    }
-
-                                    Text {
-                                        anchors.horizontalCenter: parent.horizontalCenter
-                                        text: gaugeDelegate.gaugeLabel
-                                        font.family: "SF Pro Text"
-                                        font.styleName: "Medium"
-                                        font.bold: true
-                                        font.pixelSize: 16
-                                        color: colors.on_surface_variant
+                                    PathAngleArc {
+                                        centerX: 80
+                                        centerY: 80
+                                        radiusX: 74
+                                        radiusY: 74
+                                        startAngle: 40
+                                        sweepAngle: 280 * Math.max(0, Math.min(1, gaugeDelegate.gaugeProgress))
                                     }
                                 }
                             }
 
-                            ColumnLayout {
-                                Layout.preferredWidth: 100
-                                Layout.minimumWidth: 100
-                                Layout.maximumWidth: 100
-                                Layout.alignment: Qt.AlignVCenter
-                                spacing: 0
+                            Column {
+                                anchors.centerIn: parent
+                                spacing: -1
 
                                 Text {
-                                    Layout.fillWidth: true
+                                    anchors.horizontalCenter: parent.horizontalCenter
+                                    text: gaugeDelegate.gaugeValue
+                                    font.family: "SF Pro Text"
+                                    font.styleName: "Medium"
+                                    font.bold: true
+                                    font.pixelSize: 16
+                                    color: colors.on_surface_variant
+                                }
+
+                                Text {
+                                    anchors.horizontalCenter: parent.horizontalCenter
+                                    visible: gaugeDelegate.gaugeUnit.length > 0
+                                    text: gaugeDelegate.gaugeUnit
+                                    font.family: "SF Pro Text"
+                                    font.styleName: "Medium"
+                                    font.bold: true
+                                    font.pixelSize: 16
+                                    color: colors.on_surface_variant
+                                }
+
+                                Text {
+                                    anchors.horizontalCenter: parent.horizontalCenter
+                                    text: gaugeDelegate.gaugeLabel
+                                    font.family: "SF Pro Text"
+                                    font.styleName: "Medium"
+                                    font.bold: true
+                                    font.pixelSize: 16
+                                    color: colors.on_surface_variant
+                                }
+                            }
+
+                            Column {
+                                width: 84
+                                x: parent.width - 60
+                                anchors.verticalCenter: parent.verticalCenter
+                                anchors.verticalCenterOffset: 14
+                                spacing: -1
+
+                                Text {
+                                    width: parent.width
                                     text: gaugeDelegate.secondaryValue
                                     horizontalAlignment: Text.AlignHCenter
                                     font.family: "SF Pro Text"
@@ -280,7 +275,7 @@ PopupWindow {
                                 }
 
                                 Text {
-                                    Layout.fillWidth: true
+                                    width: parent.width
                                     text: gaugeDelegate.secondaryLabel
                                     horizontalAlignment: Text.AlignHCenter
                                     font.family: "SF Pro Text"
