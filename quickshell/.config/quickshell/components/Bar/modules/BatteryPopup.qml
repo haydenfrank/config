@@ -121,7 +121,7 @@ PopupWindow {
     Rectangle {
         id: monitorCard
 
-        implicitWidth: 286
+        implicitWidth: 360
         implicitHeight: monitorContent.implicitHeight + 28
         radius: 18
         color: colors.surface_container
@@ -142,23 +142,23 @@ PopupWindow {
                 Repeater {
                     model: [
                         {
-                            label: "CPU",
+                            label: "Cpu Usage",
                             value: batteryPopup.cpuLoad < 0 ? "—" : Math.round(batteryPopup.cpuLoad) + "%",
                             unit: "",
-                            detail: "TEMP " + batteryPopup.cpuTemperature,
+                            detail: "Temp " + batteryPopup.cpuTemperature,
                             progress: batteryPopup.cpuLoad < 0 ? 0 : batteryPopup.cpuLoad / 100,
                             gaugeColor: colors.primary
                         },
                         {
-                            label: "GPU",
+                            label: "Gpu Temp",
                             value: batteryPopup.gpuTemperatureValue < 0 ? "—" : Math.round(batteryPopup.gpuTemperatureValue) + "°",
                             unit: "",
-                            detail: "TEMP",
+                            detail: "",
                             progress: batteryPopup.gpuTemperatureValue < 0 ? 0 : batteryPopup.gpuTemperatureValue / 100,
                             gaugeColor: colors.tertiary
                         },
                         {
-                            label: "MEMORY",
+                            label: "Memory",
                             value: batteryPopup.memoryValue,
                             unit: "GiB",
                             detail: batteryPopup.memoryDetail,
@@ -169,7 +169,9 @@ PopupWindow {
 
                     delegate: ColumnLayout {
                         required property var modelData
-                        Layout.fillWidth: true
+                        Layout.preferredWidth: 108
+                        Layout.minimumWidth: 108
+                        Layout.maximumWidth: 108
                         spacing: 4
 
                         Item {
@@ -190,13 +192,6 @@ PopupWindow {
                                 onGaugeColorChanged: requestPaint()
                                 onWidthChanged: requestPaint()
                                 onHeightChanged: requestPaint()
-
-                                Behavior on progress {
-                                    NumberAnimation {
-                                        duration: 300
-                                        easing.type: Easing.OutCubic
-                                    }
-                                }
 
                                 onPaint: {
                                     const context = getContext("2d");
@@ -252,6 +247,7 @@ PopupWindow {
                         Text {
                             Layout.fillWidth: true
                             text: modelData.label
+                            wrapMode: Text.NoWrap
                             horizontalAlignment: Text.AlignHCenter
                             font.family: "SF Pro Text"
                             font.styleName: "Medium"
@@ -262,7 +258,9 @@ PopupWindow {
 
                         Text {
                             Layout.fillWidth: true
+                            Layout.preferredHeight: 20
                             text: modelData.detail
+                            wrapMode: Text.NoWrap
                             horizontalAlignment: Text.AlignHCenter
                             font.family: "SF Pro Text"
                             font.styleName: "Medium"
@@ -285,7 +283,7 @@ PopupWindow {
                 spacing: 8
 
                 Text {
-                    text: "UPTIME"
+                    text: "Uptime"
                     font.family: "SF Pro Text"
                     font.styleName: "Medium"
                     font.bold: true
@@ -310,7 +308,7 @@ PopupWindow {
                 spacing: 8
 
                 Text {
-                    text: "BATTERY"
+                    text: "Battery"
                     font.family: "SF Pro Text"
                     font.styleName: "Medium"
                     font.bold: true

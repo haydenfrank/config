@@ -145,11 +145,12 @@ when a key is released rather than pressed.
   colors through `shell.qml`.
 - The battery hover popup in `components/Bar/modules/BatteryPopup.qml` displays
   live CPU load, CPU/GPU temperatures, memory usage, and uptime as circular
-  Canvas gauges. Read CPU and memory counters from procfs; use `sensors` and
-  `nvidia-smi` opportunistically for temperatures, showing an unavailable marker
-  when no reading is available. Style gauges with the shell's color roles and
-  match other bar dropdown text: bold Medium SF Pro Text at 16 px in
-  `colors.on_surface_variant`.
+  Canvas gauges. Keep gauge columns fixed-width so changing readings do not
+  shift them; use title-case labels. Read CPU and memory counters from procfs;
+  use `sensors` and `nvidia-smi` opportunistically for temperatures, showing an
+  unavailable marker when no reading is available. Style gauges with the shell's
+  color roles and match other bar dropdown text: bold Medium SF Pro Text at 16 px
+  in `colors.on_surface_variant`.
 
 ## Stack
 
