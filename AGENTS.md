@@ -65,7 +65,8 @@ Prefer the repository's existing Hyprland patterns over examples from older
 documentation.
 
 The Lua keybinding helper uses `{ release = true }` for actions that should run
-when a key is released rather than pressed.
+when a key is released rather than pressed. Right Ctrl opens OpenCode in Kitty
+from the dotfiles repository root.
 
 ## Quickshell reference
 
