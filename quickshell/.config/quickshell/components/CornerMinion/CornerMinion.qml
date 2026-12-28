@@ -10,6 +10,7 @@ Scope {
     property bool shown: false
     property bool shooting: false
     property bool dancing: false
+    property bool enabled: true
     property int tipIndex: 0
     property var deadlockTips: [
         "Check the next flex slot: if a teammate needs an item, cover the lane that can be rejoined safely.",
@@ -55,7 +56,7 @@ Scope {
 
         interval: 30000
         repeat: true
-        running: true
+        running: root.enabled
 
         onTriggered: root.showTip()
     }
@@ -484,9 +485,19 @@ Scope {
         target: "minion"
 
         function toggle() {
-            if (root.shown) {
+            root.enabled = !root.enabled;
+
+            if (!root.enabled) {
+                popUpTimer.stop();
+                hideTimer.stop();
+                danceTimer.stop();
+                autoFireTimer.stop();
+                laserTimer.stop();
                 root.shown = false;
+                root.dancing = false;
+                root.shooting = false;
             } else {
+                popUpTimer.restart();
                 root.showTip();
             }
         }
