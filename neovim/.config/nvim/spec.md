@@ -26,6 +26,8 @@
 - Use only Java LSP support; do not add Java build/test/debug integrations.
 - Baseline mini.nvim modules should be limited to `mini.ai`, `mini.surround`, and icons; avoid UI-heavy modules.
 - Use markview.nvim, sudo.nvim, and nui.nvim.
+- JDTLS must be installed by Mason declaratively and enabled for Java buffers only after installation, without a startup prompt.
+- Matugen must tolerate a missing `colors.json` at startup and apply the theme when `MatugenReloaded` fires after the file becomes available.
 - Treesitter should use nvim-treesitter's `main` branch and declaratively install parsers for all configured languages.
 
 # 0.0 directory structure

@@ -5,11 +5,14 @@ vim.pack.add({
 })
 
 local matugen = require('matugen')
-matugen.setup({
-  colors_path = vim.fn.expand('~/.config/nvim/colors.json'),
-})
+local colors_path = vim.fn.expand('~/.config/nvim/colors.json')
 
-vim.cmd.colorscheme('matugen')
+if vim.fn.filereadable(colors_path) == 1 then
+  matugen.setup({ colors_path = colors_path })
+  vim.cmd.colorscheme('matugen')
+else
+  vim.notify('Matugen colors.json is missing; waiting for MatugenReloaded', vim.log.levels.WARN)
+end
 
 local function reload_lualine()
   require('lualine').setup({
