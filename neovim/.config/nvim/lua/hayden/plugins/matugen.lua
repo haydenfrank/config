@@ -1,4 +1,8 @@
-vim.pack.add({ 'https://github.com/daedlock/matugen.nvim' })
+vim.pack.add({
+  'https://github.com/nvim-lualine/lualine.nvim',
+  'https://github.com/nvim-tree/nvim-web-devicons',
+  'https://github.com/daedlock/matugen.nvim',
+})
 
 local matugen = require('matugen')
 matugen.setup({

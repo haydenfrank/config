@@ -10,6 +10,10 @@
 - as much should be as declarative as possible, ex: mason plugins
 - if something isnt specifically listed, do not implement it
 
+## Runtime layout requirement
+
+- Custom Lua modules live under `lua/hayden/`, so Neovim's runtime path can resolve `require('hayden.*')` modules.
+
 ## Clarified implementation decisions
 
 - Target Neovim 0.13 (a recent stable release) and use APIs available in that release.
