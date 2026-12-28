@@ -1,0 +1,1 @@
+-- Java support is provided by the jdtls LSP configured in lsp.lua.
