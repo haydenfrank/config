@@ -17,9 +17,8 @@ if status is-interactive # Commands to run in interactive sessions can go here
     zoxide init --cmd cd fish | source 
 
     # Aliases
-    alias clear "pyroclear" # fix: kitty doesn't clear properly
-    alias celar "pyroclear"
-    alias claer "pyroclear"
+    alias celar "clear"
+    alias claer "clear"
     alias ls 'eza --icons'
     alias gl "git log --oneline --pretty=oneline"
     alias gco "git checkout"

@@ -21,3 +21,11 @@ hl.env("NVD_BACKEND", "direct")
 hl.env("MOZ_ENABLE_WAYLAND", "1")
 hl.env("__NV_PRIME_RENDER_OFFLOAD", "1")
 hl.env("__GLX_VENDOR_LIBRARY_NAME", "nvidia")
+
+local home = os.getenv("HOME")
+local xdg = os.getenv("XDG_DATA_DIRS") or "/usr/local/share:/usr/share"
+
+hl.env(
+	"XDG_DATA_DIRS",
+	xdg .. ":/var/lib/flatpak/exports/share" .. ":" .. home .. "/.local/share/flatpak/exports/share"
+)
