@@ -17,7 +17,8 @@ Scope {
         "./assets/minion-2.png",
         "./assets/minion-3.png",
         "./assets/minion-4.png",
-        "./assets/minion-5.png"
+        "./assets/minion-5.png",
+        "./assets/minion-6.webp"
     ]
 
     readonly property string currentPicture: pictureSources[pictureIndex]
