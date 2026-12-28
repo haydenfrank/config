@@ -168,7 +168,8 @@ when a key is released rather than pressed.
   overlay layer, and exposes `qs ipc call minion toggle` and `minion fire`. Super+H
   toggles it through `hyprland/.config/hypr/modules/keybinds.lua`. It starts hidden,
   rotates Deadlock tips in a chat bubble, pops up every 30 seconds through
-  `popUpTimer`, and hides after 30 seconds through `hideTimer`.
+  `popUpTimer`, and hides after 30 seconds through `hideTimer`. While visible,
+  the character repeats a bob-and-sway dance through `danceAnimation`.
 
 ## Stack
 

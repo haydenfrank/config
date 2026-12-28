@@ -9,6 +9,7 @@ Scope {
 
     property bool shown: false
     property bool shooting: false
+    property bool dancing: false
     property int tipIndex: 0
     property var deadlockTips: [
         "Check the next flex slot: if a teammate needs an item, cover the lane that can be rejoined safely.",
@@ -28,7 +29,9 @@ Scope {
     function showTip() {
         tipIndex = (tipIndex + 1) % deadlockTips.length;
         shown = true;
+        dancing = true;
         hideTimer.restart();
+        danceTimer.restart();
         fire();
     }
 
@@ -58,12 +61,24 @@ Scope {
     }
 
     Timer {
+        id: danceTimer
+
+        interval: 30000
+        repeat: false
+
+        onTriggered: root.dancing = false
+    }
+
+    Timer {
         id: hideTimer
 
         interval: 30000
         repeat: false
 
-        onTriggered: root.shown = false
+        onTriggered: {
+            root.shown = false;
+            root.dancing = false;
+        }
     }
 
     Timer {
@@ -219,6 +234,21 @@ Scope {
                     y: 49
                     width: 112
                     height: 166
+                    transformOrigin: Item.Bottom
+
+                    SequentialAnimation {
+                        id: danceAnimation
+
+                        running: root.shown && root.dancing
+                        loops: Animation.Infinite
+
+                        NumberAnimation { target: character; property: "rotation"; to: -8; duration: 210; easing.type: Easing.InOutQuad }
+                        NumberAnimation { target: character; property: "y"; to: 40; duration: 210; easing.type: Easing.OutQuad }
+                        NumberAnimation { target: character; property: "rotation"; to: 8; duration: 210; easing.type: Easing.InOutQuad }
+                        NumberAnimation { target: character; property: "y"; to: 49; duration: 210; easing.type: Easing.InQuad }
+                        NumberAnimation { target: character; property: "rotation"; to: -8; duration: 210; easing.type: Easing.InOutQuad }
+                        NumberAnimation { target: character; property: "rotation"; to: 0; duration: 210; easing.type: Easing.InOutQuad }
+                    }
 
                     MouseArea {
                         anchors.fill: parent
