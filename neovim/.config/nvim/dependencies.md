@@ -25,5 +25,6 @@ Mason installs the configured language servers and formatters automatically:
 
 - Language servers: `ts_ls`, `basedpyright`, `cssls`, `bashls`, `clangd`, `marksman`, `qmlls`, `jdtls`, `lua_ls`
 - Formatters: Prettier, Ruff, shfmt, StyLua, clang-format, qmlformat
+- Tree-sitter CLI: `tree-sitter-cli`
 
 Additional tools may appear in `:Mason`; the Mason tool installer keeps the configuration above synchronized.

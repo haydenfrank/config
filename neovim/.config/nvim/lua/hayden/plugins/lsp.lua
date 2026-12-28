@@ -34,6 +34,7 @@ require('mason-tool-installer').setup({
     'typescript-language-server', 'prettier', 'ruff', 'basedpyright',
     'css-lsp', 'bash-language-server', 'shfmt', 'clangd', 'clang-format',
     'marksman', 'qmlls', 'jdtls', 'lua-language-server', 'stylua',
+    'tree-sitter-cli',
   },
 })
 
