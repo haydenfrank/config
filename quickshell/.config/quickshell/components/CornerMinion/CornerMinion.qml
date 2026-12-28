@@ -242,12 +242,30 @@ Scope {
                         running: root.shown && root.dancing
                         loops: Animation.Infinite
 
-                        NumberAnimation { target: character; property: "rotation"; to: -8; duration: 210; easing.type: Easing.InOutQuad }
-                        NumberAnimation { target: character; property: "y"; to: 40; duration: 210; easing.type: Easing.OutQuad }
-                        NumberAnimation { target: character; property: "rotation"; to: 8; duration: 210; easing.type: Easing.InOutQuad }
-                        NumberAnimation { target: character; property: "y"; to: 49; duration: 210; easing.type: Easing.InQuad }
-                        NumberAnimation { target: character; property: "rotation"; to: -8; duration: 210; easing.type: Easing.InOutQuad }
-                        NumberAnimation { target: character; property: "rotation"; to: 0; duration: 210; easing.type: Easing.InOutQuad }
+                        ParallelAnimation {
+                            NumberAnimation { target: character; property: "rotation"; to: -12; duration: 260; easing.type: Easing.InOutQuad }
+                            NumberAnimation { target: character; property: "y"; to: 38; duration: 260; easing.type: Easing.OutQuad }
+                            NumberAnimation { target: leftArm; property: "rotation"; to: 150; duration: 260; easing.type: Easing.OutBack }
+                            NumberAnimation { target: rightArm; property: "rotation"; to: -150; duration: 260; easing.type: Easing.OutBack }
+                        }
+                        ParallelAnimation {
+                            NumberAnimation { target: character; property: "rotation"; to: 12; duration: 260; easing.type: Easing.InOutQuad }
+                            NumberAnimation { target: character; property: "y"; to: 49; duration: 260; easing.type: Easing.InQuad }
+                            NumberAnimation { target: leftArm; property: "rotation"; to: -150; duration: 260; easing.type: Easing.OutBack }
+                            NumberAnimation { target: rightArm; property: "rotation"; to: 150; duration: 260; easing.type: Easing.OutBack }
+                        }
+                        ParallelAnimation {
+                            NumberAnimation { target: character; property: "rotation"; to: 360; duration: 700; easing.type: Easing.InOutCubic }
+                            NumberAnimation { target: character; property: "y"; to: 30; duration: 350; easing.type: Easing.OutQuad }
+                            NumberAnimation { target: leftArm; property: "rotation"; to: 180; duration: 700; easing.type: Easing.InOutCubic }
+                            NumberAnimation { target: rightArm; property: "rotation"; to: -180; duration: 700; easing.type: Easing.InOutCubic }
+                        }
+                        ParallelAnimation {
+                            NumberAnimation { target: character; property: "rotation"; to: 0; duration: 100; easing.type: Easing.InOutQuad }
+                            NumberAnimation { target: character; property: "y"; to: 49; duration: 300; easing.type: Easing.InQuad }
+                            NumberAnimation { target: leftArm; property: "rotation"; to: 15; duration: 300; easing.type: Easing.OutQuad }
+                            NumberAnimation { target: rightArm; property: "rotation"; to: -15; duration: 300; easing.type: Easing.OutQuad }
+                        }
                     }
 
                     MouseArea {
@@ -297,6 +315,8 @@ Scope {
                     }
 
                     Rectangle {
+                        id: leftArm
+
                         x: 3
                         y: 103
                         width: 15
@@ -307,6 +327,8 @@ Scope {
                     }
 
                     Rectangle {
+                        id: rightArm
+
                         x: 94
                         y: 103
                         width: 15
