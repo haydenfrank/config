@@ -70,7 +70,7 @@ vim.api.nvim_create_autocmd('LspAttach', {
       vim.api.nvim_create_autocmd({ 'CursorMoved', 'CursorMovedI' }, {
         buffer = event.buf,
         group = group,
-        callback = vim.lsp.clear_references,
+        callback = vim.lsp.buf.clear_references,
       })
     end
   end,
