@@ -170,7 +170,8 @@ when a key is released rather than pressed.
   rotates Deadlock tips in a chat bubble, pops up every 30 seconds through
   `popUpTimer`, and hides after 30 seconds through `hideTimer`. While visible,
   the character repeats a bob-and-sway dance through `danceAnimation`, raises
-  both arms, and performs a 360-degree spin. `Super+H` toggles `root.enabled`;
+  both arms, and performs a 360-degree spin. Each popup rotates through a local
+  PNG in `components/CornerMinion/assets/`. `Super+H` toggles `root.enabled`;
   disabling it stops the popup, hide, dance, autofire, and laser timers.
 
 ## Stack

@@ -12,6 +12,16 @@ Scope {
     property bool dancing: false
     property bool enabled: true
     property int tipIndex: 0
+    property int pictureIndex: 0
+    property var pictureSources: [
+        "./assets/minion-1.png",
+        "./assets/minion-2.png",
+        "./assets/minion-3.png",
+        "./assets/minion-4.png",
+        "./assets/minion-5.png"
+    ]
+
+    readonly property string currentPicture: pictureSources[pictureIndex]
     property var deadlockTips: [
         "Check the next flex slot: if a teammate needs an item, cover the lane that can be rejoined safely.",
         "Trade objectives, not just kills: one lane and one neutral objective can be worth more than a long chase.",
@@ -29,6 +39,7 @@ Scope {
 
     function showTip() {
         tipIndex = (tipIndex + 1) % deadlockTips.length;
+        pictureIndex = (pictureIndex + 1) % pictureSources.length;
         shown = true;
         dancing = true;
         hideTimer.restart();
@@ -275,7 +286,21 @@ Scope {
                         onClicked: root.fire()
                     }
 
+                    Image {
+                        id: minionPicture
+
+                        anchors.fill: parent
+                        source: Qt.resolvedUrl(root.currentPicture)
+                        fillMode: Image.PreserveAspectFit
+                        cache: true
+                        asynchronous: true
+                        smooth: true
+                        mipmap: true
+                        z: 10
+                    }
+
                     Rectangle {
+                        visible: false
                         x: 8
                         y: 0
                         width: 96
@@ -287,6 +312,7 @@ Scope {
                     }
 
                     Rectangle {
+                        visible: false
                         x: 13
                         y: 89
                         width: 86
@@ -298,6 +324,7 @@ Scope {
                     }
 
                     Rectangle {
+                        visible: false
                         x: 30
                         y: 127
                         width: 19
@@ -307,6 +334,7 @@ Scope {
                     }
 
                     Rectangle {
+                        visible: false
                         x: 64
                         y: 127
                         width: 19
@@ -340,6 +368,7 @@ Scope {
                     }
 
                     Rectangle {
+                        visible: false
                         x: 14
                         y: 22
                         width: 85
@@ -351,6 +380,7 @@ Scope {
                     }
 
                     Rectangle {
+                        visible: false
                         x: 17
                         y: 11
                         width: 41
@@ -362,6 +392,7 @@ Scope {
                     }
 
                     Rectangle {
+                        visible: false
                         x: 57
                         y: 11
                         width: 41
@@ -373,6 +404,7 @@ Scope {
                     }
 
                     Rectangle {
+                        visible: false
                         x: 22
                         y: 16
                         width: 31
@@ -382,6 +414,7 @@ Scope {
                     }
 
                     Rectangle {
+                        visible: false
                         x: 62
                         y: 16
                         width: 31
@@ -391,6 +424,7 @@ Scope {
                     }
 
                     Rectangle {
+                        visible: false
                         x: 37
                         y: 24
                         width: 12
@@ -400,6 +434,7 @@ Scope {
                     }
 
                     Rectangle {
+                        visible: false
                         x: 76
                         y: 24
                         width: 12
@@ -409,6 +444,7 @@ Scope {
                     }
 
                     Rectangle {
+                        visible: false
                         x: 42
                         y: 27
                         width: 4
@@ -418,6 +454,7 @@ Scope {
                     }
 
                     Rectangle {
+                        visible: false
                         x: 81
                         y: 27
                         width: 4
@@ -427,6 +464,7 @@ Scope {
                     }
 
                     Rectangle {
+                        visible: false
                         x: 45
                         y: 69
                         width: 23
@@ -436,6 +474,7 @@ Scope {
                     }
 
                     Rectangle {
+                        visible: false
                         x: 40
                         y: 95
                         width: 11
@@ -448,6 +487,7 @@ Scope {
                     }
 
                     Rectangle {
+                        visible: false
                         x: 63
                         y: 95
                         width: 11
@@ -460,6 +500,7 @@ Scope {
                     }
 
                     Rectangle {
+                        visible: false
                         x: 27
                         y: 149
                         width: 28
@@ -469,6 +510,7 @@ Scope {
                     }
 
                     Rectangle {
+                        visible: false
                         x: 59
                         y: 149
                         width: 28
