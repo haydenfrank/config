@@ -84,6 +84,12 @@ when a key is released rather than pressed.
   Escape cancels it. Use a sibling `Text` for a `TextInput` placeholder;
   `TextInput` has no `placeholderText` property. Lock selection to the prompted
   network and call `TextInput.forceActiveFocus()` when its editor appears.
+- Quickshell inherits the KDE Qt platform theme (`QT_QPA_PLATFORMTHEME=kde` in
+  `hyprland/.config/hypr/modules/env.lua`), so configure its icon theme through
+  `[Icons] Theme=` in `qt/.config/kdeglobals`; GTK icon settings do not select
+  the Qt theme. Workspace app icons use Wayland app IDs, so add substitutions
+  in `components/Services/AppSearch.qml` for window classes that differ from
+  their desktop-entry IDs.
 - Desktop notifications use `Quickshell.Services.Notifications.NotificationServer`
   in `quickshell/.config/quickshell/components/Bar/modules/Notifications.qml`;
   do not reintroduce SwayNC for notification delivery.
@@ -122,10 +128,10 @@ when a key is released rather than pressed.
   Use `ExclusionMode.Ignore`, not `exclusiveZone: 0`, so the overlay ignores the
   bar's reserved area; verify with `hyprctl layers` that its y-position is 0.
   Size the selector to one horizontal row from the model count, cap visible
-  wallpapers at four, then scroll horizontally; use a single outer frame and
-  inset the image row by 12 px. Omit the title, description, and count badge.
-  On left/right movement, calculate whether the selected item is outside the
-  viewport and
+  wallpapers at four, then scroll horizontally; keep a single outer frame, omit
+  the title, description, and count badge, and inset the image row by 12 px.
+  On left/right
+  movement, calculate whether the selected item is outside the viewport and
   animate `contentX` to reveal it; avoid
   `positionViewAtIndex` for keyboard scrolling because it jumps immediately.
   Use a `WheelHandler` to map wheel deltas to the same animated horizontal
@@ -160,7 +166,9 @@ when a key is released rather than pressed.
 - The corner mascot lives in `components/CornerMinion/CornerMinion.qml` and is
   mounted by `shell.qml`; it follows the focused monitor, stays on the lower-right
   overlay layer, and exposes `qs ipc call minion toggle` and `minion fire`. Super+H
-  toggles it through `hyprland/.config/hypr/modules/keybinds.lua`.
+  toggles it through `hyprland/.config/hypr/modules/keybinds.lua`. It starts hidden,
+  rotates Deadlock tips in a chat bubble, pops up every 30 seconds through
+  `popUpTimer`, and hides after 30 seconds through `hideTimer`.
 
 ## Stack
 

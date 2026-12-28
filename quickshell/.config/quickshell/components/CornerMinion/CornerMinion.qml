@@ -7,8 +7,30 @@ import Quickshell.Wayland
 Scope {
     id: root
 
-    property bool shown: true
+    property bool shown: false
     property bool shooting: false
+    property int tipIndex: 0
+    property var deadlockTips: [
+        "Check the next flex slot: if a teammate needs an item, cover the lane that can be rejoined safely.",
+        "Trade objectives, not just kills: one lane and one neutral objective can be worth more than a long chase.",
+        "Before pushing, check enemy jungle routes. A free outer lane is only free if nobody rotates.",
+        "When a team fight starts, identify the enemy healer or high-impact backline before chasing damage.",
+        "Use recoil and range to win trades, then back off instead of forcing a kill through minions.",
+        "If you're behind, preserve soul value and aim for fights near your own jungle and guardian.",
+        "After getting a kill, clear the nearest lane or objective before leaving the map advantage unused.",
+        "Keep one escape, sustain, or defensive tool available for the backline's counter-rotation.",
+        "Before a deep lane push, make sure two lanes of rejoin routes are still under your control.",
+        "If no one is pinging the objective, count enemy positions before showing on the map."
+    ]
+
+    readonly property string currentTip: deadlockTips[tipIndex]
+
+    function showTip() {
+        tipIndex = (tipIndex + 1) % deadlockTips.length;
+        shown = true;
+        hideTimer.restart();
+        fire();
+    }
 
     function fire() {
         root.shooting = true;
@@ -23,6 +45,25 @@ Scope {
         running: root.shown
 
         onTriggered: root.fire()
+    }
+
+    Timer {
+        id: popUpTimer
+
+        interval: 30000
+        repeat: true
+        running: true
+
+        onTriggered: root.showTip()
+    }
+
+    Timer {
+        id: hideTimer
+
+        interval: 30000
+        repeat: false
+
+        onTriggered: root.shown = false
     }
 
     Timer {
@@ -125,6 +166,49 @@ Scope {
 
                     Behavior on opacity {
                         NumberAnimation { duration: 55 }
+                    }
+                }
+
+                Rectangle {
+                    id: chatBubble
+
+                    x: 26
+                    y: 18
+                    width: 270
+                    height: bubbleText.implicitHeight + 32
+                    radius: 18
+                    color: "#252936"
+                    border.width: 2
+                    border.color: "#50586b"
+
+                    Text {
+                        id: bubbleText
+
+                        anchors {
+                            left: parent.left
+                            right: parent.right
+                            top: parent.top
+                            margins: 16
+                        }
+                        text: "Deadlock tip: " + root.currentTip
+                        color: "#f7f8ff"
+                        font.family: "SF Pro Text"
+                        font.pixelSize: 15
+                        font.weight: Font.Medium
+                        wrapMode: Text.Wrap
+                        lineHeight: 1.25
+                    }
+
+                    Rectangle {
+                        x: parent.width - 25
+                        y: parent.height - 9
+                        width: 18
+                        height: 18
+                        rotation: 45
+                        radius: 3
+                        color: parent.color
+                        border.width: 2
+                        border.color: parent.border.color
                     }
                 }
 
@@ -348,7 +432,11 @@ Scope {
         target: "minion"
 
         function toggle() {
-            root.shown = !root.shown;
+            if (root.shown) {
+                root.shown = false;
+            } else {
+                root.showTip();
+            }
         }
 
         function fire() {
