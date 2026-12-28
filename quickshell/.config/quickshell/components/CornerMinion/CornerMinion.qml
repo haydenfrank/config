@@ -9,7 +9,6 @@ Scope {
 
     property bool shown: false
     property bool shooting: false
-    property bool dancing: false
     property bool enabled: true
     property int tipIndex: 0
     property int pictureIndex: 0
@@ -41,9 +40,7 @@ Scope {
         tipIndex = (tipIndex + 1) % deadlockTips.length;
         pictureIndex = (pictureIndex + 1) % pictureSources.length;
         shown = true;
-        dancing = true;
         hideTimer.restart();
-        danceTimer.restart();
         fire();
     }
 
@@ -73,24 +70,12 @@ Scope {
     }
 
     Timer {
-        id: danceTimer
-
-        interval: 30000
-        repeat: false
-
-        onTriggered: root.dancing = false
-    }
-
-    Timer {
         id: hideTimer
 
         interval: 30000
         repeat: false
 
-        onTriggered: {
-            root.shown = false;
-            root.dancing = false;
-        }
+        onTriggered: root.shown = false
     }
 
     Timer {
@@ -248,38 +233,6 @@ Scope {
                     height: 166
                     transformOrigin: Item.Bottom
 
-                    SequentialAnimation {
-                        id: danceAnimation
-
-                        running: root.shown && root.dancing
-                        loops: Animation.Infinite
-
-                        ParallelAnimation {
-                            NumberAnimation { target: character; property: "rotation"; to: -12; duration: 260; easing.type: Easing.InOutQuad }
-                            NumberAnimation { target: character; property: "y"; to: 38; duration: 260; easing.type: Easing.OutQuad }
-                            NumberAnimation { target: leftArm; property: "rotation"; to: 150; duration: 260; easing.type: Easing.OutBack }
-                            NumberAnimation { target: rightArm; property: "rotation"; to: -150; duration: 260; easing.type: Easing.OutBack }
-                        }
-                        ParallelAnimation {
-                            NumberAnimation { target: character; property: "rotation"; to: 12; duration: 260; easing.type: Easing.InOutQuad }
-                            NumberAnimation { target: character; property: "y"; to: 49; duration: 260; easing.type: Easing.InQuad }
-                            NumberAnimation { target: leftArm; property: "rotation"; to: -150; duration: 260; easing.type: Easing.OutBack }
-                            NumberAnimation { target: rightArm; property: "rotation"; to: 150; duration: 260; easing.type: Easing.OutBack }
-                        }
-                        ParallelAnimation {
-                            NumberAnimation { target: character; property: "rotation"; to: 360; duration: 700; easing.type: Easing.InOutCubic }
-                            NumberAnimation { target: character; property: "y"; to: 30; duration: 350; easing.type: Easing.OutQuad }
-                            NumberAnimation { target: leftArm; property: "rotation"; to: 180; duration: 700; easing.type: Easing.InOutCubic }
-                            NumberAnimation { target: rightArm; property: "rotation"; to: -180; duration: 700; easing.type: Easing.InOutCubic }
-                        }
-                        ParallelAnimation {
-                            NumberAnimation { target: character; property: "rotation"; to: 0; duration: 100; easing.type: Easing.InOutQuad }
-                            NumberAnimation { target: character; property: "y"; to: 49; duration: 300; easing.type: Easing.InQuad }
-                            NumberAnimation { target: leftArm; property: "rotation"; to: 15; duration: 300; easing.type: Easing.OutQuad }
-                            NumberAnimation { target: rightArm; property: "rotation"; to: -15; duration: 300; easing.type: Easing.OutQuad }
-                        }
-                    }
-
                     MouseArea {
                         anchors.fill: parent
                         cursorShape: Qt.PointingHandCursor
@@ -341,30 +294,6 @@ Scope {
                         height: 24
                         radius: 7
                         color: "#285d9c"
-                    }
-
-                    Rectangle {
-                        id: leftArm
-
-                        x: 3
-                        y: 103
-                        width: 15
-                        height: 38
-                        radius: 8
-                        rotation: 15
-                        color: "#ffd43b"
-                    }
-
-                    Rectangle {
-                        id: rightArm
-
-                        x: 94
-                        y: 103
-                        width: 15
-                        height: 38
-                        radius: 8
-                        rotation: -15
-                        color: "#ffd43b"
                     }
 
                     Rectangle {
@@ -532,11 +461,9 @@ Scope {
             if (!root.enabled) {
                 popUpTimer.stop();
                 hideTimer.stop();
-                danceTimer.stop();
                 autoFireTimer.stop();
                 laserTimer.stop();
                 root.shown = false;
-                root.dancing = false;
                 root.shooting = false;
             } else {
                 popUpTimer.restart();
