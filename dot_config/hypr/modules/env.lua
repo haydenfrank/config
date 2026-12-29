@@ -9,6 +9,7 @@ hl.env("ELECTRON_OZONE_PLATFORM_HINT", "auto")
 hl.env("QT_QPA_PLATFORM", "wayland;xcb")
 hl.env("QT_QPA_PLATFORMTHEME", "kde")
 
+hl.env("EDITOR", "nvim")
 hl.env("TERMINAL", "kitty -1")
 
 hl.env("XCURSOR_THEME", "breeze_cursors")
