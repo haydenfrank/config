@@ -6,7 +6,6 @@ import QtQml
 import QtQuick
 import qs.components.Bar
 import qs.components.Bar.modules
-import qs.components.CornerMinion
 import qs.components.Lock
 import qs.components.Wallpaper
 
@@ -66,7 +65,6 @@ ShellRoot {
     Scope {
         Bar {}
         Notifications {}
-        CornerMinion {}
     }
 
     FileView {
@@ -96,8 +94,7 @@ ShellRoot {
     PamContext {
         id: passwordPam
 
-        config: "password"
-        configDirectory: Quickshell.shellPath("pam.d")
+        config: "login"
 
         onPamMessage: {
             if (passwordPam.responseRequired) {
