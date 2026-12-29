@@ -1,6 +1,12 @@
 local plugin_dir = vim.fn.stdpath('config') .. '/lua/hayden/plugins'
+local files = vim.fn.glob(plugin_dir .. '/*.lua', false, true)
 
-for _, file in ipairs(vim.fn.glob(plugin_dir .. '/*.lua', false, true)) do
+-- Initialize Mason before Java's JLS integration.
+require('hayden.plugins.lsp')
+
+for _, file in ipairs(files) do
   local name = vim.fs.basename(file):gsub('%.lua$', '')
-  require('hayden.plugins.' .. name)
+  if name ~= 'lsp' then
+    require('hayden.plugins.' .. name)
+  end
 end

@@ -18,15 +18,15 @@
 
 - Target Neovim 0.13 (a recent stable release) and use APIs available in that release.
 - The native `gc` comment mapping is sufficient.
-- Use sensible defaults: Prettier for web/Markdown, Ruff for Python, shfmt for shell, StyLua for Lua, clang-format for C/C++, and qmlformat for QML.
-- Shared LSP servers are fine. CMake should be supported through clangd. Also configure CSS, marksman, and qmlls; Java uses jdtls for LSP support only.
+- Use sensible defaults: Prettier for web/Markdown, Ruff for Python, shfmt for shell, StyLua for Lua, clang-format for C/C++, and qmlformat for QML. QML tooling comes from Arch's `qt6-declarative` package rather than Mason.
+- Shared LSP servers are fine. CMake should be supported through clangd. Also configure CSS, marksman, and qmlls; for Quickshell projects, use `shell.qml`/`.qmlls.ini` to find the project root and a QML import tree for `qs.*` modules. Java uses the javac-based JLS (through nvim-jls), not jdtls, for LSP support only.
 - Use markview.nvim for Markdown rendering.
 - Use daedlock/matugen.nvim, loading `colors.json`, with hot reload on `MatugenReloaded`.
 - Use copilot.vim.
 - Use only Java LSP support; do not add Java build/test/debug integrations.
 - Baseline mini.nvim modules should be limited to `mini.ai`, `mini.surround`, and icons; avoid UI-heavy modules.
 - Use markview.nvim, sudo.nvim, and nui.nvim.
-- JDTLS must be installed by Mason declaratively and enabled for Java buffers only after installation, without a startup prompt.
+- JLS must be installed by Mason declaratively and enabled for Java buffers only after installation, without a startup prompt.
 - Matugen must tolerate a missing `colors.json` at startup and apply the theme when `MatugenReloaded` fires after the file becomes available.
 - Treesitter should use nvim-treesitter's `main` branch and declaratively install parsers for all configured languages.
 
@@ -129,4 +129,4 @@
 
 # 2.7 extra plugins
 
-- copilot, cmake-tools, markdown, suda, uv, vim-be-good, java
+- copilot, cmake-tools, markdown, suda, vim-be-good, java

@@ -16,7 +16,11 @@ local servers = {
   bashls = {},
   clangd = {},
   marksman = {},
-  qmlls = {},
+  qmlls = {
+    cmd = { '/usr/lib/qt6/bin/qmlls', '-E' },
+    cmd_env = { QML_IMPORT_PATH = vim.fn.expand('~/.config/quickshell/.qmlls-imports') .. ':/usr/lib/qt6/qml:/usr/bin' },
+    root_markers = { '.qmlls.ini', 'shell.qml', '.git' },
+  },
   lua_ls = {
     settings = {
       Lua = {
@@ -33,7 +37,7 @@ require('mason-tool-installer').setup({
   ensure_installed = {
     'typescript-language-server', 'prettier', 'ruff', 'basedpyright',
     'css-lsp', 'bash-language-server', 'shfmt', 'clangd', 'clang-format',
-    'marksman', 'qmlls', 'jdtls', 'lua-language-server', 'stylua',
+    'marksman', 'jls', 'lua-language-server', 'stylua',
     'tree-sitter-cli',
   },
 })
@@ -42,19 +46,6 @@ for name, server in pairs(servers) do
   vim.lsp.config(name, server)
   vim.lsp.enable(name)
 end
-
--- Mason installs JDTLS declaratively; wait for installation before enabling Java support.
-vim.api.nvim_create_autocmd('FileType', {
-  pattern = 'java',
-  group = vim.api.nvim_create_augroup('hayden-java-lsp', { clear = true }),
-  callback = function(args)
-    local mason_registry = require('mason-registry')
-    if mason_registry.is_installed('jdtls') then
-      vim.lsp.config('jdtls', {})
-      vim.lsp.enable('jdtls', { bufnr = args.buf })
-    end
-  end,
-})
 
 vim.api.nvim_create_autocmd('LspAttach', {
   group = vim.api.nvim_create_augroup('hayden-lsp-attach', { clear = true }),

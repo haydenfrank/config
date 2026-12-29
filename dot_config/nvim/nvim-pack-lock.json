@@ -86,6 +86,10 @@
       "rev": "6e9d953f0b82bccdb834cfde0e893f3119c22592",
       "src": "https://github.com/mfussenegger/nvim-jdtls"
     },
+    "nvim-jls": {
+      "rev": "8f34e0ac9276503eec59c85fe3224ca74dc83473",
+      "src": "https://github.com/idelice/nvim-jls"
+    },
     "nvim-lspconfig": {
       "rev": "292f44408498103c47996ff5c18fd366293840d8",
       "src": "https://github.com/neovim/nvim-lspconfig"

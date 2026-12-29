@@ -3,7 +3,7 @@
 The following dependencies are managed by `pacman`. Mason manages language servers and formatters listed in the Neovim configuration.
 
 ```sh
-sudo pacman -S neovim git jq curl fd ripgrep make gcc cmake python nodejs npm unzip tar xclip wl-clipboard nerd-fonts-jetbrains-mono
+sudo pacman -S neovim git jq curl fd ripgrep make gcc cmake python nodejs npm unzip tar xclip wl-clipboard nerd-fonts-jetbrains-mono qt6-declarative
 ```
 
 ## Purpose
@@ -18,13 +18,16 @@ sudo pacman -S neovim git jq curl fd ripgrep make gcc cmake python nodejs npm un
 - `nodejs`, `npm`: Node-based language tooling and Copilot runtime support.
 - `xclip`, `wl-clipboard`: system clipboard providers for X11 and Wayland.
 - `nerd-fonts-jetbrains-mono`: JetBrains Mono Nerd Font for UI and devicons.
+- `qt6-declarative`: provides `qmlls` and `qmlformat` at `/usr/lib/qt6/bin/`.
 
 ## Mason-managed tools
 
 Mason installs the configured language servers and formatters automatically:
 
-- Language servers: `ts_ls`, `basedpyright`, `cssls`, `bashls`, `clangd`, `marksman`, `qmlls`, `jdtls`, `lua_ls`
-- Formatters: Prettier, Ruff, shfmt, StyLua, clang-format, qmlformat
+- Language servers: `ts_ls`, `basedpyright`, `cssls`, `bashls`, `clangd`, `marksman`, `jls`, `lua_ls`
+- Formatters: Prettier, Ruff, shfmt, StyLua, clang-format
 - Tree-sitter CLI: `tree-sitter-cli`
+
+QML uses the system-provided `qmlls` and `qmlformat` from `qt6-declarative`, not Mason.
 
 Additional tools may appear in `:Mason`; the Mason tool installer keeps the configuration above synchronized.

@@ -1,1 +1,2 @@
--- Java support is provided by the jdtls LSP configured in lsp.lua.
+vim.pack.add({ 'https://github.com/idelice/nvim-jls' })
+require('jls').setup({})
