@@ -69,7 +69,7 @@ Item {
                 source: root.wallpaper
                 fillMode: Image.PreserveAspectCrop
                 asynchronous: true
-                cache: true
+                cache: false
                 sourceSize.width: 2560
             }
         }

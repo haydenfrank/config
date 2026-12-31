@@ -16,20 +16,10 @@ ShellRoot {
     property bool fadingOut: false
     property string statusText: "Enter password"
     property bool statusIsError: false
-    property string colorText: ""
-    property string wallpaperPath: ""
+    readonly property string wallpaperPath: Quickshell.env("HOME")
+        + "/Pictures/Wallpapers/active_wallpaper"
     property string passwordText: ""
     property string pendingPassword: ""
-
-    function color(name, fallback) {
-        const match = new RegExp("^\\$" + name + "\\s*=\\s*rgba\\(([0-9a-fA-F]{8})\\)", "m").exec(root.colorText);
-        return match ? "#" + match[1].slice(0, 6) : fallback;
-    }
-
-    function value(name, fallback) {
-        const match = new RegExp("^\\$" + name + "\\s*=\\s*(.+)$", "m").exec(root.colorText);
-        return match ? match[1].trim() : fallback;
-    }
 
     function beginAuthentication() {
         root.statusText = "Enter password";
@@ -65,30 +55,6 @@ ShellRoot {
     Scope {
         Bar {}
         Notifications {}
-    }
-
-    FileView {
-        id: colorsFile
-
-        path: Quickshell.env("HOME") + "/.config/hypr/colors.conf"
-        printErrors: false
-
-        onLoaded: {
-            root.colorText = colorsFile.text();
-            root.wallpaperPath = root.value("image", "");
-        }
-    }
-
-    Image {
-        id: wallpaperCache
-
-        source: root.wallpaperPath
-        asynchronous: false
-        cache: true
-        sourceSize.width: 2560
-        width: 1
-        height: 1
-        opacity: 0
     }
 
     PamContext {
@@ -197,9 +163,5 @@ ShellRoot {
         function lock() {
             root.requestLock();
         }
-    }
-
-    Component.onCompleted: {
-        colorsFile.reload();
     }
 }

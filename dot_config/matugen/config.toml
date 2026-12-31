@@ -66,3 +66,7 @@ post_hook = 'pkill -USR2 btop || true'
 [templates.quickshell]
 input_path = '~/.config/matugen/templates/quickshell.qml'
 output_path = '~/.config/quickshell/config/Colors.qml'
+
+[templates.antigravity_cli]
+input_path = "~/.config/matugen/templates/antigravity-cli.json"
+output_path = "~/.gemini/antigravity-cli/themes/matugen.json"
