@@ -28,4 +28,9 @@ require('mini.icons').setup()
 MiniIcons.mock_nvim_web_devicons()
 require('mini.ai').setup({ n_lines = 500 })
 require('mini.surround').setup()
+require('mini.diff').setup({
+  view = {
+    style = 'number',
+  },
+})
 require('transparent').setup({})
