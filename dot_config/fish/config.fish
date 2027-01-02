@@ -25,12 +25,3 @@ if status is-interactive # Commands to run in interactive sessions can go here
     alias fd "fd -H"
     alias locate='fd -H -I "$argv" / 2>/dev/null'
 end
-
-set -gx LS_COLORS "$LS_COLORS:ow=01;34:tw=01;34:"
-
-# opencode
-fish_add_path $HOME/.opencode/bin
-
-fish_add_path $HOME/.spicetify
-
-fish_add_path /home/hayden/.spicetify

@@ -2,7 +2,7 @@
 ---- KEYBINDINGS ----
 ---------------------
 
-local terminal = "kitty"
+local terminal = "kitty -1"
 local fileManager = "nautilus"
 local browser = "brave"
 local mainMod = "SUPER" -- Sets "Windows" key as main modifier
@@ -89,13 +89,12 @@ hl.bind("SUPER + Equal", function()
 end, { repeating = true, description = "Zoom in" })
 
 hl.bind(mainMod .. " + SHIFT + N", hl.dsp.exec_cmd("playerctl next"))
-hl.bind(mainMod .. " + SHIFT + B", hl.dsp.exec_cmd("playerctl previous"))
 hl.bind(mainMod .. " + SHIFT + P", hl.dsp.exec_cmd("playerctl play-pause"))
 
 hl.bind(mainMod .. " + Return", hl.dsp.exec_cmd(terminal))
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager))
 hl.bind(mainMod .. " + W", hl.dsp.exec_cmd(browser))
-hl.bind("Control_R", hl.dsp.exec_cmd("kitty -1 --directory ~/.local/share/chezmoi opencode"))
+hl.bind("Control_R", hl.dsp.exec_cmd(terminal .. " --directory ~/.local/share/chezmoi agy"))
 
 hl.bind("ALT + grave", hl.dsp.global("discord:discord-toggle-deafen"), { non_consuming = true })
 
@@ -109,7 +108,6 @@ hl.bind(
 hl.bind(mainMod .. " + S", hl.dsp.exec_cmd("steam"))
 hl.bind(mainMod .. " + D", hl.dsp.exec_cmd("discord"))
 hl.bind(mainMod .. " + K", hl.dsp.exec_cmd("killall Discord steam -9"))
-hl.bind(mainMod .. " + B", hl.dsp.exec_cmd("blueman-manager"))
 hl.bind(
 	mainMod .. " + T",
 	hl.dsp.exec_cmd("flatpak run com.spotify.Client --remote-debugging-port=9222 --remote-allow-origins='*'")
@@ -122,9 +120,5 @@ hl.bind(
 	)
 )
 
-hl.bind(mainMod .. " + SHIFT + F", hl.dsp.exec_cmd("~/.config/hypr/scripts/focus_mode.sh"))
-
 hl.bind(mainMod .. " + I", hl.dsp.exec_cmd("qs ipc call wallpaper toggle"))
-hl.bind(mainMod .. " + H", hl.dsp.exec_cmd("qs ipc call minion toggle"))
-hl.bind("F10", hl.dsp.pass({ window = [[class:com\.obsproject\.Studio]] }))
-hl.bind(mainMod .. "+ R", hl.dsp.pass({ window = [[class:com\.obsproject\.Studio]] }))
+hl.bind("F10", hl.dsp.pass({ window = [[class:com\.obsproject\.Studio]] }), { non_consuming = true })
