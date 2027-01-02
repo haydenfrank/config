@@ -13,7 +13,7 @@ vim.o.showmode = false
 vim.schedule(function()
   vim.o.clipboard = 'unnamedplus'
 end)
-vim.o.wrap = false
+vim.o.wrap = true
 vim.o.undofile = true
 vim.o.undodir = vim.fn.stdpath('cache') .. '/undo//'
 vim.fn.mkdir(vim.o.undodir, 'p')
